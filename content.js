@@ -490,8 +490,16 @@
       'input[placeholder*="CN" i], input[placeholder*="consign" i], input[placeholder*="Scan" i], input[placeholder*="AWB" i], input[placeholder*="Bag" i], input[placeholder*="Run" i], input[placeholder*="Manifest" i], input[placeholder*="Arriv" i], input[placeholder*="Envoi" i], input[placeholder*="Code" i]'
     );
     if (!scanInput) {
-      const allInputs = Array.from(modal.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="date"])'));
-      scanInput = allInputs.find(inp => inp.offsetParent !== null) || allInputs[0];
+      const visibleInputs = Array.from(modal.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="date"]):not([type="file"])'))
+        .filter(inp => inp.offsetParent !== null);
+      const labelText = (inp) => {
+        const box = inp.closest('[class*="addCNModal-"], .ant-form-item, div');
+        const lbl = box ? box.querySelector('label') : null;
+        return ((lbl ? lbl.textContent : '') + ' ' + (inp.placeholder || '')).trim();
+      };
+      scanInput = visibleInputs.find(inp => /(cn\s*#|consign|awb|scan|bag|run|manifest|waybill|code)/i.test(labelText(inp))) ||
+                  visibleInputs.find(inp => !/(note|remark|comment|descript)/i.test(labelText(inp))) ||
+                  visibleInputs[0];
     }
     if (!scanInput) return;
 
@@ -661,6 +669,7 @@
                          scanInput.closest('.ant-input-affix-wrapper') || 
                          scanInput.closest('.ant-input-wrapper') || 
                          scanInput.closest('.ant-space-item') || 
+                         scanInput.closest('[class*="addCNModal-"]') ||
                          scanInput.parentElement;
     if (groupWrapper && groupWrapper.parentNode) {
       groupWrapper.parentNode.insertBefore(fileInput, groupWrapper.nextSibling);
@@ -1913,10 +1922,38 @@
     const existing = document.querySelector('.chrono-ext-month-modal-overlay');
     if (existing) existing.remove();
 
+    const pad2 = n => String(n).padStart(2, '0');
     const now = new Date();
     const currentMonth = now.getMonth();
     const currentYear = now.getFullYear();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const todayStr = `${currentYear}-${pad2(currentMonth + 1)}-${pad2(now.getDate())}`;
+    const sevenDaysAgo = new Date(now.getTime() - 6 * 86400000);
+    const weekAgoStr = `${sevenDaysAgo.getFullYear()}-${pad2(sevenDaysAgo.getMonth() + 1)}-${pad2(sevenDaysAgo.getDate())}`;
+
+    function getIsoWeekStr(d) {
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${pad2(weekNo)}`;
+    }
+
+    function isoWeekToBounds(weekVal) {
+      const m = /^(\d{4})-W(\d{2})$/.exec(weekVal || '');
+      if (!m) return null;
+      const y = Number(m[1]), w = Number(m[2]);
+      const jan4 = new Date(Date.UTC(y, 0, 4));
+      const jan4Dow = jan4.getUTCDay() || 7;
+      const monW1 = new Date(jan4.getTime() - (jan4Dow - 1) * 86400000);
+      const mon = new Date(monW1.getTime() + (w - 1) * 7 * 86400000);
+      const sun = new Date(mon.getTime() + 6 * 86400000);
+      const fmtIso = dt => `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+      const fmtFr = dt => `${pad2(dt.getUTCDate())}/${pad2(dt.getUTCMonth() + 1)}/${dt.getUTCFullYear()}`;
+      return { fromDate: fmtIso(mon), toDate: fmtIso(sun), fromFr: fmtFr(mon), toFr: fmtFr(sun), weekNum: w, year: y };
+    }
+
+    const currentWeekStr = getIsoWeekStr(now);
 
     const monthNames = [
       'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
@@ -1942,8 +1979,10 @@
         </div>
         <div class="chrono-ext-month-modal-body">
           <div class="chrono-ext-export-type-toggle">
-            <button type="button" class="chrono-ext-type-btn active" data-type="month">📅 Par Mois</button>
-            <button type="button" class="chrono-ext-type-btn" data-type="day">📆 Par Jour</button>
+            <button type="button" class="chrono-ext-type-btn active" data-type="month">📅 Mois</button>
+            <button type="button" class="chrono-ext-type-btn" data-type="week">🗓️ Semaine</button>
+            <button type="button" class="chrono-ext-type-btn" data-type="range">📆 Multi-Jours</button>
+            <button type="button" class="chrono-ext-type-btn" data-type="day">📌 Jour</button>
           </div>
 
           <div id="chrono-month-container">
@@ -1952,6 +1991,32 @@
               <select id="chrono-month-select">${monthOptions}</select>
               <select id="chrono-year-select">${yearOptions}</select>
             </div>
+          </div>
+
+          <div id="chrono-week-container" style="display:none;">
+            <label>Sélectionner la semaine :</label>
+            <div class="chrono-ext-day-input-wrapper">
+              <input type="week" id="chrono-week-input" value="${currentWeekStr}" max="${currentWeekStr}">
+            </div>
+            <div class="chrono-ext-range-preview" id="chrono-week-preview"></div>
+          </div>
+
+          <div id="chrono-range-container" style="display:none;">
+            <div class="chrono-ext-range-grid">
+              <div>
+                <label>Date de début :</label>
+                <div class="chrono-ext-day-input-wrapper">
+                  <input type="date" id="chrono-range-from" value="${weekAgoStr}" max="${todayStr}">
+                </div>
+              </div>
+              <div>
+                <label>Date de fin :</label>
+                <div class="chrono-ext-day-input-wrapper">
+                  <input type="date" id="chrono-range-to" value="${todayStr}" max="${todayStr}">
+                </div>
+              </div>
+            </div>
+            <div class="chrono-ext-range-preview" id="chrono-range-preview"></div>
           </div>
 
           <div id="chrono-day-container" style="display:none;">
@@ -1975,25 +2040,53 @@
 
     document.body.appendChild(overlay);
 
-    // Toggle between Month and Day export
+    // Toggle between 4 separate export options: Month / Week / Multi-Day Range / Single Day
     let currentExportType = 'month';
     const typeBtns = overlay.querySelectorAll('.chrono-ext-type-btn');
-    const monthContainer = overlay.querySelector('#chrono-month-container');
-    const dayContainer = overlay.querySelector('#chrono-day-container');
+    const containers = {
+      month: overlay.querySelector('#chrono-month-container'),
+      week: overlay.querySelector('#chrono-week-container'),
+      range: overlay.querySelector('#chrono-range-container'),
+      day: overlay.querySelector('#chrono-day-container')
+    };
+
+    const weekInput = overlay.querySelector('#chrono-week-input');
+    const weekPreview = overlay.querySelector('#chrono-week-preview');
+    const rangeFromInput = overlay.querySelector('#chrono-range-from');
+    const rangeToInput = overlay.querySelector('#chrono-range-to');
+    const rangePreview = overlay.querySelector('#chrono-range-preview');
+
+    function updateWeekPreview() {
+      const wb = isoWeekToBounds(weekInput.value);
+      weekPreview.textContent = wb ? `Semaine ${wb.weekNum} : Lun ${wb.fromFr} → Dim ${wb.toFr} (sur la même feuille)` : 'Sélectionnez une semaine valide';
+    }
+
+    function updateRangePreview() {
+      const f = rangeFromInput.value, t = rangeToInput.value;
+      if (!f || !t) { rangePreview.textContent = 'Sélectionnez les deux dates'; return; }
+      const d1 = new Date(f + 'T00:00:00'), d2 = new Date(t + 'T00:00:00');
+      const diffDays = Math.round((d2 - d1) / 86400000) + 1;
+      if (diffDays <= 0) {
+        rangePreview.textContent = '⚠️ La date de fin doit être ≥ date de début';
+      } else {
+        rangePreview.textContent = `${diffDays} jour${diffDays > 1 ? 's' : ''} sur la même feuille`;
+      }
+    }
+
+    weekInput.addEventListener('change', updateWeekPreview);
+    rangeFromInput.addEventListener('change', updateRangePreview);
+    rangeToInput.addEventListener('change', updateRangePreview);
+    updateWeekPreview();
+    updateRangePreview();
 
     typeBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         typeBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentExportType = btn.dataset.type;
-
-        if (currentExportType === 'month') {
-          monthContainer.style.display = 'block';
-          dayContainer.style.display = 'none';
-        } else {
-          monthContainer.style.display = 'none';
-          dayContainer.style.display = 'block';
-        }
+        Object.entries(containers).forEach(([k, el]) => {
+          el.style.display = k === currentExportType ? 'block' : 'none';
+        });
       });
     });
 
@@ -2010,10 +2103,24 @@
       if (currentExportType === 'month') {
         const month = parseInt(document.getElementById('chrono-month-select').value);
         const year = parseInt(document.getElementById('chrono-year-select').value);
-        fromDate = `${year}-${String(month + 1).padStart(2, '0')}-01`;
+        fromDate = `${year}-${pad2(month + 1)}-01`;
         const lastDay = new Date(year, month + 1, 0).getDate();
-        toDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-        exportOptions = { type: 'month', year, month };
+        toDate = `${year}-${pad2(month + 1)}-${pad2(lastDay)}`;
+        exportOptions = { type: 'month', year, month, fromDate, toDate };
+      } else if (currentExportType === 'week') {
+        const wb = isoWeekToBounds(weekInput.value);
+        if (!wb) { alert('Veuillez sélectionner une semaine valide.'); return; }
+        fromDate = wb.fromDate;
+        toDate = wb.toDate;
+        exportOptions = { type: 'week', weekStr: weekInput.value, weekNum: wb.weekNum, year: wb.year, fromDate, toDate };
+      } else if (currentExportType === 'range') {
+        fromDate = rangeFromInput.value;
+        toDate = rangeToInput.value;
+        if (!fromDate || !toDate || fromDate > toDate) {
+          alert('Veuillez sélectionner une plage de dates valide (Début ≤ Fin).');
+          return;
+        }
+        exportOptions = { type: 'range', fromDate, toDate };
       } else {
         const dayVal = document.getElementById('chrono-day-input').value;
         if (!dayVal) {
@@ -2022,7 +2129,7 @@
         }
         fromDate = dayVal;
         toDate = dayVal;
-        exportOptions = { type: 'day', date: dayVal };
+        exportOptions = { type: 'day', date: dayVal, fromDate, toDate };
       }
 
       const exportBtn = overlay.querySelector('.chrono-ext-modal-export-btn');
@@ -2039,9 +2146,13 @@
       progress.style.display = 'block';
 
       try {
-        progressText.textContent = exportOptions.type === 'month'
-          ? 'Récupération des données du mois...'
-          : 'Récupération des données du jour...';
+        const typeLabels = {
+          month: 'Récupération des données du mois...',
+          week: 'Récupération des données de la semaine...',
+          range: 'Récupération des données de la période...',
+          day: 'Récupération des données du jour...'
+        };
+        progressText.textContent = typeLabels[exportOptions.type] || 'Récupération des données...';
         progressFill.style.width = '20%';
 
         const trips = await fetchTripData(fromDate, toDate);
@@ -2346,6 +2457,7 @@
 
   async function aggregateRiderStats(trips, progressCallback) {
     const stats = new Map();
+    const tripRecords = [];
 
     const batchSize = 10;
     for (let i = 0; i < trips.length; i += batchSize) {
@@ -2381,16 +2493,38 @@
           ? handledTotal
           : Math.max(0, totalFromApi - (summary.notPickedUp || 0) - (summary.pendingPickup || 0));
 
+        const tripRef = trip.organisation_reference_number || trip.trip_reference_number || String(tripId);
         if (canonicalDriver.includes('hachimi') || canonicalDriver.includes('bader') || canonicalDriver.includes('omar') || canonicalDriver.includes('yourja') || canonicalDriver.includes('mouhcine') || canonicalDriver.includes('bahadi') || canonicalDriver.includes('hicham')) {
-          const tripRef = trip.organisation_reference_number || trip.trip_reference_number || tripId;
           console.log(`[ChronoExt] Trip ${tripRef} ("${rawDriver}" -> ${canonicalDriver}): Delivered=${delivered}, Undelivered=${undelivered}, TotalCalculated=${total}`);
         }
+
+        const rawTs = Number(trip.last_main_event_time || trip.end_time || trip.created_at || 0);
+        const eventTimeMs = rawTs > 0 && rawTs < 1e12 ? rawTs * 1000 : rawTs;
+        const vehicle = (trip.extra_details && (trip.extra_details.vehicle_number || trip.extra_details.vehicle_type))
+          || trip.vehicle_type
+          || '-';
+
+        tripRecords.push({
+          tripRef,
+          driver: rawDriver,
+          canonicalDriver,
+          vehicle: String(vehicle || '-').trim(),
+          status: trip.status || 'completed',
+          eventTimeMs,
+          total,
+          delivered,
+          pickupCompleted,
+          undelivered,
+          pendingDelivery
+        });
 
         if (!stats.has(canonicalDriver)) {
           stats.set(canonicalDriver, {
             displayName: rawDriver,
+            tripCount: 0,
             totalParcels: 0,
             delivered: 0,
+            deliveredOnly: 0,
             undelivered: 0,
             recovered: 0,
             postponed: 0
@@ -2398,20 +2532,190 @@
         }
         const s = stats.get(canonicalDriver);
 
+        s.tripCount += 1;
         s.totalParcels += total;
+        s.deliveredOnly += delivered;
         s.delivered += delivered + pickupCompleted;  // Completed pickups count as delivered
         s.undelivered += undelivered;
+        s.recovered += pickupCompleted;
+        s.postponed += pendingDelivery;
       }));
     }
 
     if (progressCallback) progressCallback(trips.length, trips.length);
 
+    tripRecords.sort((a, b) => (b.eventTimeMs || 0) - (a.eventTimeMs || 0));
+    stats.tripRecords = tripRecords;
+
     console.log('[ChronoExt] Aggregated rider stats:');
     for (const [name, data] of stats) {
-      console.log(`  ${name} (${data.displayName}): Total=${data.totalParcels}, Delivered=${data.delivered}, Undelivered=${data.undelivered}`);
+      console.log(`  ${name} (${data.displayName}): Trips=${data.tripCount}, Total=${data.totalParcels}, Delivered=${data.delivered}, Undelivered=${data.undelivered}`);
     }
 
     return stats;
+  }
+
+  function buildExecutiveWorkbookHelpers() {
+    const PALETTE = {
+      navy: '0F172A',
+      slate800: '1E293B',
+      slate600: '475569',
+      slate400: '94A3B8',
+      slate300: 'CBD5E1',
+      slate200: 'E2E8F0',
+      slate100: 'F1F5F9',
+      slate50: 'F8FAFC',
+      white: 'FFFFFF',
+      blue: '0284C7',
+      blueSoft: 'E0F2FE',
+      blueDark: '0369A1',
+      emeraldBg: 'DCFCE7',
+      emeraldFg: '166534',
+      emeraldAccent: '10B981',
+      amberBg: 'FEF3C7',
+      amberFg: '92400E',
+      roseBg: 'FEE2E2',
+      roseFg: '991B1B',
+      roseAccent: 'EF4444'
+    };
+
+    const baseFont = { fontFamily: 'Calibri' };
+
+    function styleBanner(sheet, titleColEnd, badgeColStart, badgeColEnd, title, subtitle, badgeText) {
+      sheet.gridLinesVisible(false);
+      sheet.row(1).height(26);
+      sheet.row(2).height(20);
+      sheet.range(`A1:${titleColEnd}1`).merged(true).value(title).style({
+        ...baseFont,
+        fill: PALETTE.navy,
+        fontColor: PALETTE.white,
+        bold: true,
+        fontSize: 13,
+        horizontalAlignment: 'left',
+        verticalAlignment: 'center',
+        indent: 1
+      });
+      sheet.range(`A2:${titleColEnd}2`).merged(true).value(subtitle).style({
+        ...baseFont,
+        fill: PALETTE.navy,
+        fontColor: PALETTE.slate400,
+        fontSize: 9.5,
+        horizontalAlignment: 'left',
+        verticalAlignment: 'center',
+        indent: 1
+      });
+      sheet.range(`${badgeColStart}1:${badgeColEnd}2`).merged(true).value(badgeText).style({
+        ...baseFont,
+        fill: PALETTE.blue,
+        fontColor: PALETTE.white,
+        bold: true,
+        fontSize: 11,
+        horizontalAlignment: 'center',
+        verticalAlignment: 'center',
+        wrapText: true
+      });
+    }
+
+    function styleHeaderRow(sheet, rowNum, headers, widths) {
+      sheet.row(rowNum).height(26);
+      headers.forEach((label, idx) => {
+        const col = idx + 1;
+        if (widths[idx]) sheet.column(col).width(widths[idx]);
+        sheet.cell(rowNum, col).value(label).style({
+          ...baseFont,
+          fill: PALETTE.slate800,
+          fontColor: PALETTE.white,
+          bold: true,
+          fontSize: 10,
+          horizontalAlignment: idx === 1 ? 'left' : 'center',
+          verticalAlignment: 'center',
+          wrapText: true,
+          border: {
+            top: { style: 'thin', color: PALETTE.slate800 },
+            bottom: { style: 'medium', color: PALETTE.blue },
+            left: { style: 'thin', color: PALETTE.slate600 },
+            right: { style: 'thin', color: PALETTE.slate600 }
+          }
+        });
+      });
+    }
+
+    function getSrTheme(total, delivered) {
+      if (!total || total <= 0) {
+        return { label: '— Inactif', fill: PALETTE.slate100, fg: PALETTE.slate400 };
+      }
+      const pct = (delivered / total) * 100;
+      if (pct >= 90) return { label: '★ Excellent', fill: PALETTE.emeraldBg, fg: PALETTE.emeraldFg };
+      if (pct >= 75) return { label: '✓ Bon', fill: PALETTE.blueSoft, fg: PALETTE.blueDark };
+      return { label: '▲ À Suivre', fill: PALETTE.amberBg, fg: PALETTE.amberFg };
+    }
+
+    function formatDateParts(tsMs) {
+      if (!tsMs) return { dateTime: '-', isoDay: '', dayLabel: '-' };
+      const d = new Date(tsMs);
+      if (isNaN(d.getTime())) return { dateTime: '-', isoDay: '', dayLabel: '-' };
+      const pad = n => String(n).padStart(2, '0');
+      const isoDay = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+      return {
+        dateTime: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`,
+        dateShort: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`,
+        isoDay,
+        dayLabel: dayNames[d.getDay()]
+      };
+    }
+
+    return { PALETTE, baseFont, styleBanner, styleHeaderRow, getSrTheme, formatDateParts };
+  }
+
+  const FIXED_HUB_ROSTER = [
+    'ANAS HACHIMI',
+    'Ahmed Hazli',
+    'HICHAM',
+    'Redouane Nait hammou'
+  ];
+
+  function matchFixedRosterName(rawKeyOrName) {
+    const key = getCanonicalRiderName(rawKeyOrName);
+    if (!key) return null;
+    for (const rosterName of FIXED_HUB_ROSTER) {
+      const canon = getCanonicalRiderName(rosterName);
+      if (
+        key === canon ||
+        key.replace(/e/g, '') === canon.replace(/e/g, '') ||
+        key.includes(canon) ||
+        canon.includes(key)
+      ) {
+        return rosterName;
+      }
+      if (canon === 'hicham' && (key.includes('assamad') || key.includes('krim') || key.includes('sami'))) {
+        return rosterName;
+      }
+    }
+    return null;
+  }
+
+  function resolveRiderRowsForExport(riderStats) {
+    const buckets = new Map();
+    FIXED_HUB_ROSTER.forEach(name => {
+      buckets.set(name, { name, tripCount: 0, totalParcels: 0, delivered: 0, undelivered: 0, recovered: 0, postponed: 0 });
+    });
+
+    for (const [riderKey, riderData] of riderStats) {
+      const matchedRoster = matchFixedRosterName(riderKey);
+      if (!matchedRoster) continue;
+      const b = buckets.get(matchedRoster);
+      b.tripCount += riderData.tripCount || 0;
+      b.totalParcels += riderData.totalParcels || 0;
+      b.delivered += riderData.delivered || 0;
+      b.undelivered += riderData.undelivered || 0;
+      b.recovered += riderData.recovered || 0;
+      b.postponed += riderData.postponed || 0;
+    }
+
+    const resolved = Array.from(buckets.values());
+    resolved.sort((a, b) => (b.delivered - a.delivered) || (b.totalParcels - a.totalParcels) || a.name.localeCompare(b.name));
+    return resolved;
   }
 
   async function exportSalaryReport(riderStats, exportOptions) {
@@ -2422,123 +2726,349 @@
       opt = { type: 'month', year: arguments[1], month: arguments[2] };
     }
 
-    // Fetch the bundled Excel template
-    const templateUrl = chrome.runtime.getURL('template/calcul-salaire-chrono-template.xlsx');
-    const response = await fetch(templateUrl);
-    if (!response.ok) throw new Error('Impossible de charger le template Excel');
-    const arrayBuffer = await response.arrayBuffer();
+    const monthNamesFr = [
+      'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+      'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+    ];
+    const monthNamesFile = [
+      'Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin',
+      'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'
+    ];
 
-    // Use xlsx-populate which preserves ALL formatting (colors, borders, fonts, merges)
-    const wb = await XlsxPopulate.fromDataAsync(arrayBuffer);
-    const sheet = wb.sheet(0);
-
-    // Update header in B1 (xlsx-populate is 1-indexed)
-    if (opt.type === 'day') {
-      const parts = opt.date.split('-'); // [YYYY, MM, DD]
-      sheet.cell('B1').value(`JOUR ${parts[2]}/${parts[1]}/${parts[0]}`);
-    } else {
-      sheet.cell('B1').value(`MOIS ${opt.month + 1}/${opt.year}`);
-    }
-
-    // Read rider names from A3 onwards and fill data
-    let row = 3; // 1-indexed, so A3 = row 3
-    let totalParcels = 0, totalDelivered = 0, totalUndelivered = 0;
-    let totalRecovered = 0, totalPostponed = 0;
-
-    while (true) {
-      const cellVal = sheet.cell(row, 1).value(); // Column A
-      if (cellVal === undefined || cellVal === null) break;
-
-      const name = cellVal.toString().trim();
-      if (name === '' || name.toUpperCase() === 'TOTAL') break;
-
-      // Find matching rider using canonical name matching
-      const nameCanonical = getCanonicalRiderName(name);
-      let matched = null;
-
-      if (riderStats.has(nameCanonical)) {
-        matched = riderStats.get(nameCanonical);
-      } else {
-        // Fallback: check vowel-normalized or substring
-        for (const [riderKey, riderData] of riderStats) {
-          if (
-            riderKey === nameCanonical ||
-            riderKey.replace(/e/g, '') === nameCanonical.replace(/e/g, '') ||
-            riderKey.includes(nameCanonical) ||
-            nameCanonical.includes(riderKey)
-          ) {
-            matched = riderData;
-            break;
-          }
-        }
-      }
-
-      // Special alias: HICHAM uses Abd Assamad Krim data
-      if (!matched && (nameCanonical === 'hicham' || nameCanonical.includes('hicham'))) {
-        matched = riderStats.get('hicham') ||
-                  riderStats.get('abd assamad krim') ||
-                  riderStats.get('sami');
-        if (!matched) {
-          for (const [riderKey, riderData] of riderStats) {
-            if (riderKey.includes('assamad') || riderKey.includes('krim') || riderKey.includes('sami')) {
-              matched = riderData;
-              break;
-            }
-          }
-        }
-      }
-
-      if (matched) {
-        const sr = matched.totalParcels > 0
-          ? Math.round((matched.delivered / matched.totalParcels) * 100)
-          : 0;
-
-        // .value() preserves all existing cell formatting (colors, borders, fonts)
-        sheet.cell(row, 2).value(matched.totalParcels);    // B: T.Colis
-        sheet.cell(row, 3).value(matched.delivered);        // C: Livrés
-        sheet.cell(row, 4).value(matched.undelivered);      // D: Non Livrés
-        sheet.cell(row, 5).value('-');                       // E: R.Récupéré
-        sheet.cell(row, 6).value('-');                       // F: R.Ajourné
-        sheet.cell(row, 7).value(`${sr}%`);                 // G: SR%
-
-        totalParcels += matched.totalParcels;
-        totalDelivered += matched.delivered;
-        totalUndelivered += matched.undelivered;
-      }
-      // If not matched, leave cells untouched — original styling preserved
-
-      row++;
-    }
-
-    // Find and fill TOTAL row
-    for (let r = row; r <= row + 5; r++) {
-      const cellVal = sheet.cell(r, 1).value();
-      if (cellVal && cellVal.toString().trim().toUpperCase() === 'TOTAL') {
-        const totalSr = totalParcels > 0
-          ? Math.round((totalDelivered / totalParcels) * 100)
-          : 0;
-
-        sheet.cell(r, 2).value(totalParcels);
-        sheet.cell(r, 3).value(totalDelivered);
-        sheet.cell(r, 4).value(totalUndelivered);
-        sheet.cell(r, 5).value(totalRecovered);
-        sheet.cell(r, 6).value(totalPostponed);
-        sheet.cell(r, 7).value(`${totalSr}%`);
-        break;
-      }
-    }
-
-    // Generate and download — xlsx-populate outputs a Blob with full formatting
+    let periodLabel = '';
     let filename = '';
+    const fmtFrShort = iso => {
+      const p = (iso || '').split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    };
+    const fmtFilePart = iso => {
+      const p = (iso || '').split('-');
+      return p.length === 3 ? `${p[2]}-${p[1]}` : iso;
+    };
+
     if (opt.type === 'day') {
       const parts = opt.date.split('-');
-      filename = `calcul-salaire-${parts[2]}-${parts[1]}-${parts[0]}.xlsx`;
+      periodLabel = `JOURNÉE DU\n${parts[2]}/${parts[1]}/${parts[0]}`;
+      filename = `suivi-livraison-jour-${parts[2]}-${parts[1]}-${parts[0]}.xlsx`;
+    } else if (opt.type === 'week') {
+      const wLabel = opt.weekNum ? `SEMAINE ${opt.weekNum}` : 'SEMAINE';
+      periodLabel = `${wLabel}\n${fmtFrShort(opt.fromDate)} → ${fmtFrShort(opt.toDate)}`;
+      filename = `suivi-livraison-semaine-${opt.weekStr || fmtFilePart(opt.fromDate)}_${fmtFilePart(opt.fromDate)}_au_${fmtFilePart(opt.toDate)}.xlsx`;
+    } else if (opt.type === 'range') {
+      periodLabel = `PÉRIODE\n${fmtFrShort(opt.fromDate)} → ${fmtFrShort(opt.toDate)}`;
+      filename = `suivi-livraison-plage-${fmtFilePart(opt.fromDate)}_au_${fmtFilePart(opt.toDate)}.xlsx`;
     } else {
-      const monthNamesFile = [
-        'Janvier', 'Fevrier', 'Mars', 'Avril', 'Mai', 'Juin',
-        'Juillet', 'Aout', 'Septembre', 'Octobre', 'Novembre', 'Decembre'
-      ];
-      filename = `calcul-salaire-${monthNamesFile[opt.month]}-${opt.year}.xlsx`;
+      const mIdx = Number(opt.month) || 0;
+      periodLabel = `MOIS\n${monthNamesFr[mIdx] || mIdx + 1} ${opt.year}`;
+      filename = `suivi-livraison-mois-${monthNamesFile[mIdx] || (mIdx + 1)}-${opt.year}.xlsx`;
+    }
+
+    const rawHubId = typeof getCurrentHubId === 'function' ? String(getCurrentHubId() || '') : '';
+    let hubLabel = (!rawHubId || rawHubId === '2477050730750414061') ? 'HUB MOHAMMEDIA' : `Hub : ${rawHubId}`;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const storedHub = JSON.parse(localStorage.getItem('__CURRENT_HUB__') || '{}');
+        if (storedHub && storedHub.id && String(storedHub.id) !== '2477050730750414061' && storedHub.name) {
+          hubLabel = `HUB ${String(storedHub.name).toUpperCase()}`;
+        }
+      }
+    } catch (_) {}
+
+    const { PALETTE, baseFont, styleBanner, styleHeaderRow, getSrTheme, formatDateParts } = buildExecutiveWorkbookHelpers();
+    const nowFormatted = formatDateParts(Date.now()).dateTime;
+
+    const rawTripRecords = Array.isArray(riderStats.tripRecords) ? riderStats.tripRecords : [];
+    const tripRecords = rawTripRecords.filter(tr => Boolean(matchFixedRosterName(tr.canonicalDriver || tr.driver)));
+
+    const wb = await XlsxPopulate.fromBlankAsync();
+
+    // ──────────────────────────────────────────────────────────────
+    // SHEET 1: SYNTHÈSE LIVREURS (KPIs + Récap Global)
+    // ──────────────────────────────────────────────────────────────
+    const s1 = wb.sheet(0).name('Synthèse Livreurs');
+    styleBanner(
+      s1, 'F', 'G', 'I',
+      'CHRONODIALI — SUIVI QUOTIDIEN DE LIVRAISON',
+      `${hubLabel}  •  Source : Courses terminées  •  Généré le ${nowFormatted}`,
+      periodLabel
+    );
+
+    const riderRows = resolveRiderRowsForExport(riderStats);
+    const dataStartRow = 10;
+    const dataEndRow = dataStartRow + riderRows.length - 1;
+    const totalRowNum = dataEndRow + 1;
+
+    // Spacers & KPI rows
+    s1.row(3).height(10);
+    s1.row(4).height(20);
+    s1.row(5).height(16);
+    s1.row(6).height(16);
+    s1.row(7).height(10);
+    s1.row(8).height(22);
+
+    // 5 Executive KPI Cards across A..I
+    const kpiCards = [
+      { cols: ['A', 'B'], label: 'COURSES TERMINÉES', formula: `SUM(C${dataStartRow}:C${dataEndRow})`, fmt: '#,##0', accent: PALETTE.blue, fg: PALETTE.navy },
+      { cols: ['C', 'D'], label: 'TOTAL COLIS TRAITÉS', formula: `SUM(D${dataStartRow}:D${dataEndRow})`, fmt: '#,##0', accent: PALETTE.slate800, fg: PALETTE.navy },
+      { cols: ['E', 'F'], label: 'COLIS LIVRÉS (TOTAL)', formula: `SUM(E${dataStartRow}:E${dataEndRow})`, fmt: '#,##0', accent: PALETTE.emeraldAccent, fg: PALETTE.emeraldFg },
+      { cols: ['G', 'H'], label: 'NON LIVRÉS / ÉCHECS', formula: `SUM(F${dataStartRow}:F${dataEndRow})`, fmt: '#,##0', accent: PALETTE.roseAccent, fg: PALETTE.roseFg },
+      { cols: ['I', 'I'], label: 'TAUX SUCCÈS (SR%)', formula: `IF(SUM(D${dataStartRow}:D${dataEndRow})>0,SUM(E${dataStartRow}:E${dataEndRow})/SUM(D${dataStartRow}:D${dataEndRow}),0)`, fmt: '0.0%', accent: PALETTE.blue, fg: PALETTE.blueDark }
+    ];
+
+    kpiCards.forEach(card => {
+      const [c1, c2] = card.cols;
+      const labelTarget = c1 === c2 ? s1.cell(`${c1}4`) : s1.range(`${c1}4:${c2}4`).merged(true);
+      labelTarget.value(card.label).style({
+        ...baseFont,
+        fill: PALETTE.slate50,
+        fontColor: PALETTE.slate600,
+        bold: true,
+        fontSize: 8.5,
+        wrapText: true,
+        horizontalAlignment: 'center',
+        verticalAlignment: 'center',
+        border: {
+          top: { style: 'medium', color: card.accent },
+          left: { style: 'thin', color: PALETTE.slate300 },
+          right: { style: 'thin', color: PALETTE.slate300 }
+        }
+      });
+      s1.range(`${c1}5:${c2}6`).merged(true).style({
+        ...baseFont,
+        fill: PALETTE.white,
+        fontColor: card.fg,
+        bold: true,
+        fontSize: 16,
+        numberFormat: card.fmt,
+        horizontalAlignment: 'center',
+        verticalAlignment: 'center',
+        border: {
+          bottom: { style: 'thin', color: PALETTE.slate300 },
+          left: { style: 'thin', color: PALETTE.slate300 },
+          right: { style: 'thin', color: PALETTE.slate300 }
+        }
+      });
+      s1.cell(`${c1}5`).formula(card.formula);
+    });
+
+    // Section 1 heading (Row 8)
+    s1.range('A8:I8').merged(true).value('RÉCAPITULATIF GLOBAL PAR LIVREUR').style({
+      ...baseFont,
+      fontColor: PALETTE.slate800,
+      bold: true,
+      fontSize: 10.5,
+      horizontalAlignment: 'left',
+      verticalAlignment: 'center',
+      border: { bottom: { style: 'medium', color: PALETTE.blue } }
+    });
+
+    // Table Header (Row 9) — 9 columns A..I
+    styleHeaderRow(
+      s1, 9,
+      ['#', 'Livreur', 'Courses', 'Total Colis', 'Livrés (Total)', 'Non Livrés', 'R. Récupéré', 'En Cours / Aj.', 'SR %'],
+      [7, 27, 12, 13, 15, 13, 14, 15, 18]
+    );
+    if (typeof s1.freezePanes === 'function') s1.freezePanes(0, 9);
+
+    const cellBorder = {
+      top: { style: 'thin', color: PALETTE.slate200 },
+      bottom: { style: 'thin', color: PALETTE.slate200 },
+      left: { style: 'thin', color: PALETTE.slate200 },
+      right: { style: 'thin', color: PALETTE.slate200 }
+    };
+
+    riderRows.forEach((r, idx) => {
+      const rowNum = dataStartRow + idx;
+      s1.row(rowNum).height(22);
+      const isActive = r.totalParcels > 0 || r.tripCount > 0;
+      const zebra = idx % 2 === 0 ? PALETTE.white : PALETTE.slate50;
+      const textFg = isActive ? PALETTE.navy : PALETTE.slate400;
+      const srTheme = getSrTheme(r.totalParcels, r.delivered);
+
+      s1.cell(rowNum, 1).value(idx + 1).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate400, fontSize: 10, horizontalAlignment: 'center', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 2).value(r.name).style({ ...baseFont, fill: zebra, fontColor: textFg, bold: isActive, fontSize: 10.5, horizontalAlignment: 'left', verticalAlignment: 'center', indent: 1, border: cellBorder });
+      s1.cell(rowNum, 3).value(r.tripCount).style({ ...baseFont, fill: zebra, fontColor: textFg, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 4).value(r.totalParcels).style({ ...baseFont, fill: zebra, fontColor: textFg, bold: isActive, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 5).value(r.delivered).style({ ...baseFont, fill: zebra, fontColor: isActive ? PALETTE.emeraldFg : PALETTE.slate400, bold: isActive, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 6).value(r.undelivered).style({ ...baseFont, fill: zebra, fontColor: r.undelivered > 0 ? PALETTE.roseFg : textFg, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 7).value(r.recovered).style({ ...baseFont, fill: zebra, fontColor: textFg, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 8).value(r.postponed).style({ ...baseFont, fill: zebra, fontColor: textFg, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: cellBorder });
+      s1.cell(rowNum, 9).formula(`IF(D${rowNum}>0,E${rowNum}/D${rowNum},0)`).style({ ...baseFont, fill: srTheme.fill, fontColor: srTheme.fg, bold: true, fontSize: 10.5, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: cellBorder });
+    });
+
+    // TOTAL HUB Row with live SUM formulas
+    s1.row(totalRowNum).height(25);
+    const totalBorder = {
+      top: { style: 'medium', color: PALETTE.blue },
+      bottom: { style: 'double', color: PALETTE.navy },
+      left: { style: 'thin', color: PALETTE.slate300 },
+      right: { style: 'thin', color: PALETTE.slate300 }
+    };
+    s1.cell(totalRowNum, 1).value('').style({ ...baseFont, fill: PALETTE.blueSoft, border: totalBorder });
+    s1.cell(totalRowNum, 2).value('TOTAL HUB').style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 11, horizontalAlignment: 'left', verticalAlignment: 'center', indent: 1, border: totalBorder });
+    [
+      { col: 3, letter: 'C' },
+      { col: 4, letter: 'D' },
+      { col: 5, letter: 'E' },
+      { col: 6, letter: 'F' },
+      { col: 7, letter: 'G' },
+      { col: 8, letter: 'H' }
+    ].forEach(({ col, letter }) => {
+      s1.cell(totalRowNum, col).formula(`SUM(${letter}${dataStartRow}:${letter}${dataEndRow})`).style({
+        ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 11, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: totalBorder
+      });
+    });
+    s1.cell(totalRowNum, 9).formula(`IF(D${totalRowNum}>0,E${totalRowNum}/D${totalRowNum},0)`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.blueDark, bold: true, fontSize: 11, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: totalBorder });
+
+    const footnoteRow = totalRowNum + 2;
+
+    // Legend footnote
+    s1.row(footnoteRow).height(18);
+    s1.range(`A${footnoteRow}:I${footnoteRow}`).merged(true).value(
+      'Note : Total Colis = Colis traités (livrés, ramassages réussis, non livrés, en cours) — les colis non enlevés (Not Picked Up / Pending Pickup) sont exclus.'
+    ).style({ ...baseFont, fontColor: PALETTE.slate600, italic: true, fontSize: 9, horizontalAlignment: 'left', verticalAlignment: 'center' });
+
+    // ──────────────────────────────────────────────────────────────
+    // SHEET 2: DÉTAIL COURSES (Trip-by-Trip Audit Sheet)
+    // ──────────────────────────────────────────────────────────────
+    const s2 = wb.addSheet('Détail Courses');
+    styleBanner(
+      s2, 'H', 'I', 'K',
+      'CHRONODIALI — DÉTAIL DES COURSES TERMINÉES',
+      `Nombre de courses : ${tripRecords.length}  •  ${hubLabel}  •  Tri : Plus récent en premier`,
+      periodLabel
+    );
+    s2.row(3).height(8);
+    styleHeaderRow(
+      s2, 4,
+      ['N° Course', 'Date / Heure Fin', 'Livreur', 'Véhicule', 'Total Colis', 'Livrés', 'Ramassages', 'Non Livrés', 'En Cours', 'SR %', 'Statut'],
+      [18, 19, 24, 15, 13, 12, 13, 13, 12, 11, 14]
+    );
+    if (typeof s2.freezePanes === 'function') s2.freezePanes(0, 4);
+
+    if (tripRecords.length === 0) {
+      s2.row(5).height(24);
+      s2.range('A5:K5').merged(true).value('Aucune course terminée trouvée pour cette période.').style({
+        ...baseFont, fill: PALETTE.slate50, fontColor: PALETTE.slate600, italic: true, horizontalAlignment: 'center', verticalAlignment: 'center'
+      });
+    } else {
+      const tStart = 5;
+      const tEnd = tStart + tripRecords.length - 1;
+      tripRecords.forEach((tr, idx) => {
+        const rowNum = tStart + idx;
+        s2.row(rowNum).height(20);
+        const zebra = idx % 2 === 0 ? PALETTE.white : PALETTE.slate50;
+        const dt = formatDateParts(tr.eventTimeMs);
+        const successCount = (tr.delivered || 0) + (tr.pickupCompleted || 0);
+        const srTheme = getSrTheme(tr.total, successCount);
+        const b = {
+          top: { style: 'thin', color: PALETTE.slate200 },
+          bottom: { style: 'thin', color: PALETTE.slate200 },
+          left: { style: 'thin', color: PALETTE.slate200 },
+          right: { style: 'thin', color: PALETTE.slate200 }
+        };
+
+        s2.cell(rowNum, 1).value(tr.tripRef).style({ ...baseFont, fill: zebra, fontColor: PALETTE.blueDark, bold: true, fontSize: 10, horizontalAlignment: 'left', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 2).value(dt.dateTime).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 9.5, horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 3).value(tr.driver).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, bold: true, fontSize: 10, horizontalAlignment: 'left', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 4).value(tr.vehicle).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 9.5, horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 5).value(tr.total).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, bold: true, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 6).value(tr.delivered).style({ ...baseFont, fill: zebra, fontColor: PALETTE.emeraldFg, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 7).value(tr.pickupCompleted).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 8).value(tr.undelivered).style({ ...baseFont, fill: zebra, fontColor: tr.undelivered > 0 ? PALETTE.roseFg : PALETTE.slate600, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 9).value(tr.pendingDelivery).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 10).formula(`IF(E${rowNum}>0,(F${rowNum}+G${rowNum})/E${rowNum},0)`).style({ ...baseFont, fill: srTheme.fill, fontColor: srTheme.fg, bold: true, fontSize: 10, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+        s2.cell(rowNum, 11).value(tr.status === 'completed' ? 'Terminée' : tr.status).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 9.5, horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+      });
+
+      if (typeof s2.range(`A4:K${tEnd}`).autoFilter === 'function') {
+        s2.range(`A4:K${tEnd}`).autoFilter();
+      }
+
+      // Slim blank spacer row prevents Excel AutoFilter sort from swallowing TOTAL
+      s2.row(tEnd + 1).height(8);
+      const tTot = tEnd + 2;
+      s2.row(tTot).height(24);
+      const tb = { top: { style: 'medium', color: PALETTE.blue }, bottom: { style: 'double', color: PALETTE.navy }, left: { style: 'thin', color: PALETTE.slate300 }, right: { style: 'thin', color: PALETTE.slate300 } };
+      s2.range(`A${tTot}:D${tTot}`).merged(true).value(`TOTAL (${tripRecords.length} course${tripRecords.length > 1 ? 's' : ''})`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 10.5, horizontalAlignment: 'left', verticalAlignment: 'center', indent: 1, border: tb });
+      ['E', 'F', 'G', 'H', 'I'].forEach((ltr, i) => {
+        s2.cell(tTot, 5 + i).formula(`SUM(${ltr}${tStart}:${ltr}${tEnd})`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: tb });
+      });
+      s2.cell(tTot, 10).formula(`IF(E${tTot}>0,(F${tTot}+G${tTot})/E${tTot},0)`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.blueDark, bold: true, fontSize: 10.5, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: tb });
+      s2.cell(tTot, 11).value('').style({ ...baseFont, fill: PALETTE.blueSoft, border: tb });
+    }
+
+    // ──────────────────────────────────────────────────────────────
+    // SHEET 3: ANALYSE QUOTIDIENNE (Day-by-Day Trend)
+    // ──────────────────────────────────────────────────────────────
+    const s3 = wb.addSheet('Analyse Quotidienne');
+    styleBanner(
+      s3, 'F', 'G', 'H',
+      'CHRONODIALI — SUIVI QUOTIDIEN',
+      `Évolution journalière des volumes et du taux de succès  •  ${hubLabel}`,
+      periodLabel
+    );
+    s3.row(3).height(8);
+    styleHeaderRow(
+      s3, 4,
+      ['Date', 'Jour', 'Courses', 'Total Colis', 'Livrés (Total)', 'Non Livrés', 'Moy. / Course', 'SR %'],
+      [15, 14, 12, 14, 15, 14, 15, 13]
+    );
+    if (typeof s3.freezePanes === 'function') s3.freezePanes(0, 4);
+
+    const dailyMap = new Map();
+    tripRecords.forEach(tr => {
+      const dt = formatDateParts(tr.eventTimeMs);
+      if (!dt.isoDay) return;
+      if (!dailyMap.has(dt.isoDay)) {
+        dailyMap.set(dt.isoDay, { dateShort: dt.dateShort, dayLabel: dt.dayLabel, trips: 0, total: 0, delivered: 0, undelivered: 0 });
+      }
+      const d = dailyMap.get(dt.isoDay);
+      d.trips += 1;
+      d.total += tr.total || 0;
+      d.delivered += (tr.delivered || 0) + (tr.pickupCompleted || 0);
+      d.undelivered += tr.undelivered || 0;
+    });
+
+    const dailyRows = Array.from(dailyMap.entries()).sort((a, b) => a[0].localeCompare(b[0])).map(([, val]) => val);
+    if (dailyRows.length === 0) {
+      s3.row(5).height(24);
+      s3.range('A5:H5').merged(true).value('Aucune donnée journalière disponible.').style({
+        ...baseFont, fill: PALETTE.slate50, fontColor: PALETTE.slate600, italic: true, horizontalAlignment: 'center', verticalAlignment: 'center'
+      });
+    } else {
+      const dStart = 5;
+      const dEnd = dStart + dailyRows.length - 1;
+      dailyRows.forEach((d, idx) => {
+        const rowNum = dStart + idx;
+        s3.row(rowNum).height(21);
+        const zebra = idx % 2 === 0 ? PALETTE.white : PALETTE.slate50;
+        const srTheme = getSrTheme(d.total, d.delivered);
+        const b = {
+          top: { style: 'thin', color: PALETTE.slate200 },
+          bottom: { style: 'thin', color: PALETTE.slate200 },
+          left: { style: 'thin', color: PALETTE.slate200 },
+          right: { style: 'thin', color: PALETTE.slate200 }
+        };
+        s3.cell(rowNum, 1).value(d.dateShort).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, bold: true, fontSize: 10, horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 2).value(d.dayLabel).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 10, horizontalAlignment: 'left', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 3).value(d.trips).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 4).value(d.total).style({ ...baseFont, fill: zebra, fontColor: PALETTE.navy, bold: true, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 5).value(d.delivered).style({ ...baseFont, fill: zebra, fontColor: PALETTE.emeraldFg, bold: true, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 6).value(d.undelivered).style({ ...baseFont, fill: zebra, fontColor: d.undelivered > 0 ? PALETTE.roseFg : PALETTE.slate600, fontSize: 10, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 7).formula(`IF(C${rowNum}>0,D${rowNum}/C${rowNum},0)`).style({ ...baseFont, fill: zebra, fontColor: PALETTE.slate600, fontSize: 10, numberFormat: '0.0', horizontalAlignment: 'right', verticalAlignment: 'center', border: b });
+        s3.cell(rowNum, 8).formula(`IF(D${rowNum}>0,E${rowNum}/D${rowNum},0)`).style({ ...baseFont, fill: srTheme.fill, fontColor: srTheme.fg, bold: true, fontSize: 10, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: b });
+      });
+
+      const dTot = dEnd + 1;
+      s3.row(dTot).height(24);
+      const db = { top: { style: 'medium', color: PALETTE.blue }, bottom: { style: 'double', color: PALETTE.navy }, left: { style: 'thin', color: PALETTE.slate300 }, right: { style: 'thin', color: PALETTE.slate300 } };
+      s3.range(`A${dTot}:B${dTot}`).merged(true).value(`TOTAL (${dailyRows.length} j)`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 10.5, horizontalAlignment: 'left', verticalAlignment: 'center', indent: 1, border: db });
+      ['C', 'D', 'E', 'F'].forEach((ltr, i) => {
+        s3.cell(dTot, 3 + i).formula(`SUM(${ltr}${dStart}:${ltr}${dEnd})`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 10.5, numberFormat: '#,##0', horizontalAlignment: 'right', verticalAlignment: 'center', border: db });
+      });
+      s3.cell(dTot, 7).formula(`IF(C${dTot}>0,D${dTot}/C${dTot},0)`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.navy, bold: true, fontSize: 10.5, numberFormat: '0.0', horizontalAlignment: 'right', verticalAlignment: 'center', border: db });
+      s3.cell(dTot, 8).formula(`IF(D${dTot}>0,E${dTot}/D${dTot},0)`).style({ ...baseFont, fill: PALETTE.blueSoft, fontColor: PALETTE.blueDark, bold: true, fontSize: 10.5, numberFormat: '0.0%', horizontalAlignment: 'center', verticalAlignment: 'center', border: db });
     }
 
     const blob = await wb.outputAsync();
@@ -2549,9 +3079,9 @@
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(downloadUrl);
+    setTimeout(() => URL.revokeObjectURL(downloadUrl), 4000);
 
-    console.log(`[ChronoExt] Salary report exported: ${filename}`);
+    console.log(`[ChronoExt] Executive salary report exported: ${filename}`);
   }
 
 
@@ -2683,18 +3213,24 @@
     processTableRows(modal);
   }
 
-  // Watch for modal open/close on body
-  const bodyObserver = new MutationObserver(() => {
+  let debounceTimer = null;
+  function runDomEnhancements() {
+    const p = location.pathname;
     attachScannerDelegation(document);
-    hookScannerButtons(document.body);
-    checkReconciliationToast();
-    fixRiderDropdownStacking();
-    ensureInscanButton();
-    ensureVerifyCompletedButton();
-    ensureDefaultFilters();
-    ensureSalaryExportButton();
+    if (p.includes('/ops/reconciliation/recon/')) {
+      checkReconciliationToast();
+      ensureInscanButton();
+    } else if (p.includes('/ops/reconciliation/rider-list')) {
+      fixRiderDropdownStacking();
+      ensureVerifyCompletedButton();
+      ensureDefaultFilters();
+    } else if (p.includes('/ops/retail/trip-manager')) {
+      ensureSalaryExportButton();
+    } else if (p.includes('/ops/consignments')) {
+      ensureDefaultFilters();
+    }
     ensureSettlementMenu();
-    
+
     const modal = getScanModal(document);
     if (modal && !modalObserver) {
       scheduleTick(document);
@@ -2704,33 +3240,38 @@
       modalObserver.disconnect();
       modalObserver = null;
     }
+  }
+
+  let throttleTimer = null;
+  let needsAnotherRun = false;
+  function scheduleDomEnhancements(delayMs = 240) {
+    if (throttleTimer) {
+      needsAnotherRun = true;
+      return;
+    }
+    throttleTimer = setTimeout(() => {
+      throttleTimer = null;
+      try { runDomEnhancements(); } catch (_) {}
+      if (needsAnotherRun) {
+        needsAnotherRun = false;
+        scheduleDomEnhancements(300);
+      }
+    }, delayMs);
+  }
+
+  const bodyObserver = new MutationObserver(() => {
+    scheduleDomEnhancements(240);
   });
 
   bodyObserver.observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => scheduleDomEnhancements(0), 100);
+  setTimeout(() => scheduleDomEnhancements(0), 1200);
 
-  // Fallback poll (SPA route changes may not trigger body mutations)
   setInterval(() => {
-    checkReconciliationToast();
-    fixRiderDropdownStacking();
-    ensureInscanButton();
-    ensureVerifyCompletedButton();
-    ensureDefaultFilters();
-    ensureSalaryExportButton();
     ensureSettlementMenu();
-
-    
     const modal = getScanModal(document);
-    if (modal) {
-      scheduleTick(document);
-      if (!modalObserver) {
-        modalObserver = new MutationObserver(() => scheduleTick(document));
-        modalObserver.observe(modal, { childList: true, subtree: true });
-      }
-    } else if (modalObserver) {
-      modalObserver.disconnect();
-      modalObserver = null;
-    }
-  }, 1000);
+    if (modal) scheduleTick(document);
+  }, 2000);
 
   // ── Rider Settlement Menu & Modal ────────────────────
 

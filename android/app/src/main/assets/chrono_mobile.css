@@ -3,32 +3,68 @@
  * Tested and verified directly on live Android device.
  */
 
-/* ── 1. Root & Viewport Constraints (Universal Full-Height Flex Column) ───── */
-html, body, #root, #app, 
-[class*="topDiv-"],
-[class*="mainDiv-"],
-[class*="lr-mainDiv-"],
-[class*="lr-contentDiv-"],
-[class*="Ze-mainDiv-"],
-[class*="_d-mainDiv-"],
-[class*="Ql-mainDiv-"],
-[class*="Oe-mainDiv-"],
-[class*="container-"],
-[class*="tabDataContainer-"],
-.ant-layout {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
+/* ── 1. Root & Viewport Constraints (Single native html scroller, zero body trap) ── */
+html {
   width: 100% !important;
   max-width: 100vw !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  min-height: 0 !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
   margin: 0 !important;
   padding: 0 !important;
   box-sizing: border-box !important;
   -webkit-text-size-adjust: 100% !important;
-  touch-action: manipulation !important;
+}
+
+body {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  touch-action: pan-y !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  background: #f1f5f9 !important;
+}
+
+#root, #app,
+[class*="topDiv-"],
+[class*="mainDiv-"],
+[class*="lr-mainDiv-"],
+[class*="lr-contentDiv-"],
+[class*="cr-mainDiv-"],
+[class*="cr-contentDiv-"],
+[class*="contentDiv-"],
+[class*="Ze-mainDiv-"],
+[class*="_d-mainDiv-"],
+[class*="Ql-mainDiv-"],
+[class*="Oe-mainDiv-"],
+[class*="tabDataContainer-"],
+.ant-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overscroll-behavior: auto !important;
+  touch-action: pan-y !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
 }
 
 *, *::before, *::after {
@@ -36,15 +72,15 @@ html, body, #root, #app,
 }
 
 /* ── 2. Top Header & Navbar (Clean, compact 2-row on mobile) ───────────────── */
-/* Hide desktop-only clutter from mobile header with highest specificity */
+/* Hide ONLY desktop utility clutter (Help, Track, Notifications, Profile) — keep real page action buttons visible */
 header [class*="helpIcon-"],
 header [class*="trackIcon-"],
 header [class*="notificationIcon-"],
 header [class*="profileTriggerButton"],
 header button[class*="profileTriggerButton"],
 header .ant-btn[class*="profileTriggerButton"],
-header button.ant-btn.middleButton-0-3-152,
-header [class*="rightButtonsGroup-"],
+body header [class*="profileTriggerButton-"],
+body [class*="navbar-"] [class*="profileTriggerButton-"],
 header svg[data-icon="question-circle"],
 header svg[data-icon="bell"],
 [class*="helpIcon-"],
@@ -66,28 +102,43 @@ button[class*="profileTriggerButton"],
   left: -9999px !important;
 }
 
+header [class*="rightButtonsGroup-"] {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  flex: 0 1 auto !important;
+  margin-left: auto !important;
+}
+
+header [class*="rightButtonsGroup-"]:empty {
+  display: none !important;
+}
+
 [class*="navbar-0-3-29"], 
 [class*="navbar-"],
 header,
 .ant-layout-header {
   display: flex !important;
   flex-direction: row !important;
-  align-items: center !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
   justify-content: flex-start !important;
-  height: 44px !important;
+  height: auto !important;
   min-height: 44px !important;
-  max-height: 44px !important;
-  padding: 4px 8px !important;
+  max-height: none !important;
+  padding: 6px 8px !important;
   gap: 6px !important;
   width: 100vw !important;
   max-width: 100vw !important;
-  background: #0088CE !important;
-  color: #ffffff !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
   z-index: 100 !important;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.12) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
-  overflow-x: hidden !important;
+  overflow: visible !important;
 }
 
 [class*="leftDiv-0-3-31"], 
@@ -101,6 +152,7 @@ header,
   margin: 0 !important;
   padding: 0 !important;
   position: relative !important;
+  top: 0 !important;
   left: auto !important;
   z-index: 10 !important;
   background: transparent !important;
@@ -108,18 +160,20 @@ header,
 }
 
 #sidemenu_hamburger_icon,
-[id*="hamburger"] {
+[id*="hamburger"],
+[class*="hamburger-"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
   padding: 6px !important;
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.22) !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 10px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
   cursor: pointer !important;
   touch-action: manipulation !important;
   flex-shrink: 0 !important;
@@ -127,10 +181,14 @@ header,
 }
 
 #sidemenu_hamburger_icon svg,
-[id*="hamburger"] svg {
+[id*="hamburger"] svg,
+[class*="hamburger-"] svg,
+#sidemenu_hamburger_icon svg path,
+[class*="hamburger-"] svg path {
   width: 18px !important;
   height: 18px !important;
-  fill: #ffffff !important;
+  color: #0f172a !important;
+  fill: #0f172a !important;
 }
 
 /* Hide duplicate title in web navbar because native Android toolbar already shows it */
@@ -138,30 +196,14 @@ header,
   display: none !important;
 }
 
-/* Row tools (Hub select, Date range, Search) inline with hamburger */
+/* Unwrap tools right wrapper so Hamburger + Search share Row 1 while Hub & Date span full 100% width edge-to-edge */
 [class*="filterGroupToolsRight-"] {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: flex-start !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  touch-action: pan-x !important;
-  width: auto !important;
-  flex: 1 1 0% !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  gap: 6px !important;
-  align-items: center !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  height: 100% !important;
-  box-sizing: border-box !important;
+  display: contents !important;
 }
 
-[class*="filterGroupToolsRight-"]::-webkit-scrollbar {
-  display: none !important;
+[class*="navbar-"] [class*="leftDiv-"],
+header [class*="leftDiv-"] {
+  order: 0 !important;
 }
 
 [class*="toolContainer-"], 
@@ -171,92 +213,190 @@ header,
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
-  max-width: none !important;
+  max-width: 100% !important;
 }
 
-/* Constrain search box inside navbar so it doesn't blow out width */
-[class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select[class*="selectStyle"] {
-  width: 82px !important;
-  min-width: 68px !important;
-  max-width: 92px !important;
+/* Row 1: Search bar next to Hamburger */
+[class*="navbar-"] .chrono-nav-search-tool {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  order: 1 !important;
 }
 
-[class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-input-search[class*="searchStyle"],
-[class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-input-group-wrapper {
-  width: 118px !important;
-  min-width: 88px !important;
-  max-width: 130px !important;
-}
-
-[class*="filterGroupToolsRight-"] [class*="toolContainer-"] input {
-  font-size: 11px !important;
-  padding: 0 6px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-}
-
-/* Hub select dropdown */
-[class*="ne-hubSearchLabel-"] {
-  background: rgba(0, 0, 0, 0.15) !important;
-  color: #ffffff !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  padding: 0 6px !important;
-  line-height: 28px !important;
-  border-radius: 6px 0 0 6px !important;
-}
-
-[class*="toolContainer-"] .ant-select,
-[class*="filterGroupToolsRight-"] .ant-select {
-  height: 28px !important;
-  min-height: 28px !important;
-}
-
-[class*="filterGroupToolsRight-"] .ant-select-selector {
-  background: #ffffff !important;
-  border: 1px solid rgba(0, 0, 0, 0.1) !important;
-  border-radius: 6px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 6px !important;
+/* Row 2: Hub dropdown spans full width cleanly (or shares Row 1 when Search is absent) */
+[class*="navbar-"] .chrono-nav-hub-tool {
+  order: 2 !important;
+  flex: 1 1 calc(100% - 46px) !important;
+  min-width: 240px !important;
   display: flex !important;
   align-items: center !important;
 }
 
-[class*="filterGroupToolsRight-"] .ant-select-selection-item {
-  color: #111827 !important;
+[class*="navbar-"] .chrono-nav-hub-tool .ant-select {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+/* Row 3: Date picker spans full 100% viewport width edge-to-edge */
+[class*="navbar-"] .chrono-nav-date-tool {
+  order: 3 !important;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+[class*="navbar-"] .chrono-nav-search-tool .ant-select[class*="selectStyle"] {
+  width: 96px !important;
+  min-width: 84px !important;
+  max-width: 108px !important;
+  flex: 0 0 auto !important;
+}
+
+[class*="navbar-"] .chrono-nav-search-tool .ant-input-search[class*="searchStyle"],
+[class*="navbar-"] .chrono-nav-search-tool .ant-input-group-wrapper {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 100px !important;
+  max-width: none !important;
+}
+
+[class*="filterGroupToolsRight-"] [class*="toolContainer-"] input {
+  font-size: 13px !important;
+  padding: 0 8px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+}
+
+/* Hub / Date addon labels & navbar dropdowns (high-contrast on light header) */
+[class*="navbar-"] .ant-input-group-addon,
+[class*="navbar-"] [class*="mainContainer-"],
+[class*="ne-hubSearchLabel-"] {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
   font-size: 11px !important;
-  font-weight: 600 !important;
-  line-height: 26px !important;
-  max-width: 120px !important;
+  font-weight: 700 !important;
+  padding: 0 7px !important;
+  height: 34px !important;
+  line-height: 32px !important;
+  max-width: 118px !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  border-radius: 8px 0 0 8px !important;
 }
 
-[class*="filterGroupToolsRight-"] .ant-select-arrow {
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select,
+body [class*="filterGroupToolsRight-"] .ant-select {
+  height: 34px !important;
+  min-height: 34px !important;
+}
+
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-selector,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 24px 0 8px !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-selection-item,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-selection-item *,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-selection-placeholder,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select .ant-select-selection-item,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select .ant-select-selection-item *,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select .ant-select-selection-placeholder {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 32px !important;
+  max-width: none !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  background: transparent !important;
+}
+
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-arrow,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-select .ant-select-arrow svg,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-select .ant-select-arrow {
   color: #0088CE !important;
+  fill: #0088CE !important;
 }
 
-/* Date picker: crisp dark text on white */
+body [class*="navbar-"] [class*="toolContainer-"] .ant-input-affix-wrapper,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-input-search .ant-input-wrapper,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-input-search .ant-input,
+body [class*="navbar-"] [class*="toolContainer-"] input.ant-input,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] .ant-input-affix-wrapper,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] input.ant-input {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+body [class*="navbar-"] .chrono-nav-search-tool .ant-input-group-wrapper,
+body [class*="navbar-"] .chrono-nav-search-tool .ant-input-search {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+  height: 34px !important;
+}
+
+body [class*="navbar-"] [class*="toolContainer-"] input::placeholder,
+body [class*="filterGroupToolsRight-"] [class*="toolContainer-"] input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+body [class*="navbar-"] [class*="toolContainer-"] .ant-input-search-button,
+body [class*="navbar-"] [class*="toolContainer-"] .ant-input-search-button svg {
+  color: #0f172a !important;
+  fill: #0f172a !important;
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Date picker: crisp dark text & full DD/MM/YYYY fit (no 01/12/2 truncation!) */
 [class*="filterGroupToolsRight-"] .ant-picker,
 [class*="toolContainer-"] .ant-picker,
 .ant-picker {
-  background: #ffffff !important;
-  border: 1px solid #d9d9d9 !important;
-  border-radius: 6px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 2px 6px !important;
-  max-width: 170px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 2px 8px !important;
+  max-width: none !important;
   display: inline-flex !important;
   align-items: center !important;
   color: #111827 !important;
 }
 
+[class*="filterGroupToolsRight-"] .ant-picker-range,
 [class*="navbarDateFilter-"] .ant-picker-range {
-  min-width: 210px !important;
-  max-width: 240px !important;
+  min-width: 218px !important;
+  max-width: 100% !important;
   width: auto !important;
+  flex: 1 1 auto !important;
 }
 
 .ant-picker:not(.ant-picker-range),
@@ -273,21 +413,43 @@ header,
 
 [class*="filterGroupToolsRight-"] .ant-picker input,
 .ant-picker input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #111827 !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   text-align: center !important;
-  max-width: 76px !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  max-width: 96px !important;
+  min-width: 76px !important;
+  width: 82px !important;
 }
 
-[class*="navbarDateFilter-"] .ant-picker-range input {
-  max-width: 86px !important;
-  min-width: 72px !important;
-  width: 78px !important;
+[class*="navbarDateFilter-"] .ant-picker-range input,
+[class*="filterGroupToolsRight-"] .ant-picker-range input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  max-width: 96px !important;
+  min-width: 76px !important;
+  width: 82px !important;
 }
 
 .ant-picker:not(.ant-picker-range) input,
 .ant-picker:not(.ant-picker-range) .ant-picker-input > input {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
   max-width: 100px !important;
   min-width: 84px !important;
   width: 88px !important;
@@ -303,9 +465,9 @@ header,
   color: #0088CE !important;
 }
 
-/* Search bar inside header */
-[class*="toolContainer-"] input,
-.ant-layout-header input {
+/* Search bar inside header (exclude date picker inputs so no white boxes appear inside rounded pill) */
+[class*="toolContainer-"] .ant-input-search input,
+.ant-layout-header input.ant-input {
   min-height: 30px !important;
   height: 30px !important;
   font-size: 12px !important;
@@ -315,21 +477,36 @@ header,
   padding: 0 8px !important;
 }
 
-/* ── 3. Status Tabs Ribbon (All, Unplanned, In Transit, Success...) ─────────── */
-.ant-tabs:not([class*="tabDataContainer-"]):not([class*="shipsy-generic-tabs-with-sm-cls"]),
+/* ── 3. Unified Tabs, Status Ribbon & Tab Toolbars (Zero overlap / zero collapse) ─── */
+.ant-tabs,
+.ant-tabs-top,
+.ant-tabs-left,
+.ant-tabs-right,
+[class*="tabsContainer-"],
 [class*="tabsContainer-"] > .ant-tabs {
-  display: block !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100vw !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
   overflow: visible !important;
-  flex: 0 0 auto !important;
+  margin: 0 !important;
 }
 
 /* Stack vertical split into top-to-bottom on mobile (Trip Manager & Dashboards) */
-div:has(> [class*="tabsContainer-"]),
-div:has(> [class*="tabDataContainer-"]),
-[class*="container-0-3-129"],
-[class*="container-"] {
+[class*="pi-tableContainer-"] {
+  width: calc(100% - 16px) !important;
+  max-width: calc(100% - 16px) !important;
+  margin-left: 8px !important;
+  margin-right: 8px !important;
+  box-sizing: border-box !important;
+}
+
+[class*="container-0-3-129"] {
   display: flex !important;
   flex-direction: column !important;
   justify-content: flex-start !important;
@@ -338,114 +515,83 @@ div:has(> [class*="tabDataContainer-"]),
   max-width: 100vw !important;
   height: auto !important;
   min-height: 0 !important;
-}
-
-[class*="tabsContainer-"],
-.ant-tabs-top {
-  width: 100vw !important;
-  max-width: 100vw !important;
-  flex: 0 0 auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
 }
 
 [class*="tabDataContainer-"],
 div.tabDataContainer-0-3-180,
 div[class*="tabDataContainer-"] {
-  width: 100vw !important;
+  width: 100% !important;
   max-width: 100vw !important;
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
-  height: 100% !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
   min-height: 0 !important;
   overflow: visible !important;
   padding: 0 !important;
 }
 
-.ant-tabs-nav,
-[role="tablist"].ant-tabs-nav {
+.ant-tabs > .ant-tabs-nav,
+.ant-tabs-top > .ant-tabs-nav,
+.ant-tabs-left > .ant-tabs-nav,
+[role="tablist"].ant-tabs-nav,
+[class*="tabsContainer-"] .ant-tabs-nav {
   display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
   justify-content: flex-start !important;
   width: 100% !important;
   max-width: 100% !important;
   height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
   background: #ffffff !important;
   border-bottom: 1px solid #e2e8f0 !important;
-  touch-action: pan-x pan-y !important;
+  box-sizing: border-box !important;
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
 }
 
+/* Native block horizontal scroller inside column nav so tabs NEVER collapse to a sliver */
 .ant-tabs-nav-wrap,
-[class*="tabsContainer-"] .ant-tabs-nav-wrap {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
+[class*="tabsContainer-"] .ant-tabs-nav-wrap,
+.ant-tabs-left > .ant-tabs-nav .ant-tabs-nav-wrap,
+.ant-tabs-nav.chrono-tabs-extra .ant-tabs-nav-wrap {
+  display: block !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 46px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
   -webkit-overflow-scrolling: touch !important;
   touch-action: pan-x pan-y !important;
-  max-width: 100% !important;
   padding: 4px 6px !important;
   background: transparent !important;
   border-bottom: none !important;
   scrollbar-width: none !important;
+  box-sizing: border-box !important;
 }
 
+.ant-tabs-nav-wrap::before,
+.ant-tabs-nav-wrap::after,
 .ant-tabs-nav-wrap-ping-left::before,
-.ant-tabs-nav-wrap-ping-right::after {
+.ant-tabs-nav-wrap-ping-right::after,
+.ant-tabs-ink-bar,
+.ant-tabs-nav-operations {
   display: none !important;
   opacity: 0 !important;
 }
 
-.ant-tabs-ink-bar {
-  display: none !important;
-}
-
-.ant-tabs-nav-operations {
-  display: none !important;
-}
-
 /* Hide desktop-only density/font size settings bar on mobile */
-[class*="setFontSize"],
-div:has(> [class*="setFontSize"]) {
+[class*="setFontSize"] {
   display: none !important;
   height: 0 !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-
-.ant-tabs-nav-list {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-}
-
-.ant-tabs-extra-content {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 8px 0 0 !important;
-  margin: 0 !important;
-  height: auto !important;
-}
-
-.ant-tabs-extra-content button {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 10px !important;
-  font-size: 12px !important;
-  border-radius: 15px !important;
-  white-space: nowrap !important;
 }
 
 .ant-tabs-nav-wrap::-webkit-scrollbar,
@@ -457,12 +603,19 @@ div:has(> [class*="setFontSize"]) {
 .ant-tabs-nav-list,
 .ant-tabs-left .ant-tabs-nav-list,
 .ant-tabs-right .ant-tabs-nav-list,
+[class*="tabsContainer-"] .ant-tabs-nav-list,
 div.ant-tabs-nav-list {
-  display: flex !important;
+  display: inline-flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
-  gap: 8px !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: max-content !important;
+  min-width: 100% !important;
   height: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  left: 0 !important;
 }
 
 .ant-tabs-tab,
@@ -470,20 +623,25 @@ div.ant-tabs-nav-list {
 .ant-tabs-right .ant-tabs-tab,
 div.ant-tabs-tab {
   display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   width: auto !important;
   min-width: 0 !important;
   max-width: none !important;
   flex: 0 0 auto !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  min-height: 36px !important;
   padding: 6px 14px !important;
   border-radius: 20px !important;
   margin: 2px !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   background: #f0f2f5 !important;
   color: #595959 !important;
   border: 1px solid transparent !important;
   white-space: nowrap !important;
-  transition: all 0.2s ease !important;
+  touch-action: manipulation !important;
 }
 
 .ant-tabs-tab-btn {
@@ -511,6 +669,96 @@ div.ant-tabs-tab {
 
 .ant-tabs-tab:not(.ant-tabs-tab-active) .ant-tabs-tab-btn {
   color: #333333 !important;
+}
+
+.ant-tabs-extra-content {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 4px 8px 8px 8px !important;
+  margin: 0 !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+}
+
+.ant-tabs-extra-content:empty {
+  display: none !important;
+}
+
+.ant-tabs-extra-content > div {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.ant-tabs-extra-content .ant-input-search,
+.ant-tabs-extra-content .ant-input-group-wrapper,
+.ant-tabs-extra-content > div > .ant-input-affix-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100% !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.ant-tabs-extra-content .ant-input-affix-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  border-radius: 8px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+.ant-tabs-extra-content .ant-input-affix-wrapper > input.ant-input,
+.ant-tabs-extra-content .ant-input-wrapper input.ant-input {
+  width: auto !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  border: none !important;
+  margin: 0 !important;
+}
+
+.ant-tabs-extra-content button {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+}
+
+.ant-tabs-extra-content .ant-pagination,
+.ant-tabs-extra-content .chrono-pg-row,
+[class*="rightItems-"] .chrono-pg-row {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: 100% !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+  margin: 0 !important;
 }
 
 .ant-tabs-content-holder,
@@ -571,7 +819,7 @@ div.ant-tabs-tab {
   display: flex !important;
   flex-wrap: wrap !important;
   gap: 8px !important;
-  align-items: center !important;
+  align-items: flex-end !important;
 }
 
 [class*="formContainer-"] .ant-form-item {
@@ -580,9 +828,14 @@ div.ant-tabs-tab {
   min-width: 140px !important;
 }
 
-[class*="formContainer-"] .ant-form-item[class*="actionButtons-"],
-[class*="formContainer-"] .ant-form-item:has([class*="linkButton-"]),
-[class*="formContainer-"] .ant-form-item:has([class*="linkDangerButton-"]) {
+[class*="formContainer-"] input.ant-input,
+[class*="formContainer-"] .ant-select-selector {
+  border-radius: 8px !important;
+  min-height: 36px !important;
+  border-color: #cbd5e1 !important;
+}
+
+[class*="formContainer-"] .ant-form-item[class*="actionButtons-"] {
   flex: 1 1 100% !important;
   min-width: 100% !important;
   margin-top: 6px !important;
@@ -619,8 +872,7 @@ button.ant-btn-dangerous {
 
 /* Geolocation button */
 button[class*="geolocation"],
-button[class*="enhanceGeocode"],
-button:has(span:contains("Geolocation")) {
+button[class*="enhanceGeocode"] {
   border-radius: 6px !important;
   min-height: 36px !important;
   font-size: 13px !important;
@@ -630,11 +882,8 @@ button:has(span:contains("Geolocation")) {
 [class*="actionsBar-"],
 [class*="actionBar-"],
 [class*="rightItems-"],
-div:not(header *):not([class*="navbar-"] *):not([class*="filterGroupToolsRight-"] *):not([class*="filterBarWrapper-"]):not([class*="filterRow-"] *):not([class*="settlementContainer-"]):not([class*="settlementContainer-"] *):not([class*="settleBalance-"]):not([class*="settleBalance-"] *):not([class*="tabsCardsContainer-"]):not([class*="tabsCardsContainer-"] *):not(.chrono-settlement-actions-form):not(.chrono-settlement-actions-form *):has(> button.ant-btn[class*="middleButton-"]:not([class*="enhanceGeocode"])),
-[class*="searchUploadDiv-"],
-[class*="actionBar"],
-[class*="actionButtons"],
-[class*="buttonGroup"] {
+.chrono-action-bar,
+[class*="searchUploadDiv-"] {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -651,8 +900,20 @@ div:not(header *):not([class*="navbar-"] *):not([class*="filterGroupToolsRight-"
   align-items: center !important;
   box-sizing: border-box !important;
   height: auto !important;
-  max-height: 54px !important;
+  max-height: none !important;
   flex: 0 0 auto !important;
+}
+
+[class*="actionButtons"],
+[class*="buttonGroup"] {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 [class*="rightItems-"] > *,
@@ -660,6 +921,40 @@ div:not(header *):not([class*="navbar-"] *):not([class*="filterGroupToolsRight-"
 [class*="actionBar-"] > * {
   flex-shrink: 0 !important;
   white-space: nowrap !important;
+}
+
+.chrono-action-bar > button,
+.chrono-action-bar > .ant-btn,
+.chrono-action-bar > .ant-dropdown-trigger,
+[class*="actionsBar-"] button.ant-btn,
+[class*="actionsBar-"] .ant-dropdown-trigger,
+[class*="actionBar-"] button.ant-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.chrono-action-bar > button.chrono-filter-toggle-btn,
+[class*="actionsBar-"] button.chrono-filter-toggle-btn {
+  background: #e6f7ff !important;
+  border: 1.5px solid #0088CE !important;
+  color: #0088CE !important;
+}
+
+.chrono-action-bar > button.ant-btn-primary,
+[class*="actionsBar-"] button.ant-btn-primary {
+  background: #0088CE !important;
+  border-color: #0088CE !important;
+  color: #ffffff !important;
 }
 
 [class*="rightItems-"] .ant-pagination,
@@ -690,27 +985,13 @@ div:not(header *):not([class*="navbar-"] *):not([class*="filterGroupToolsRight-"
   z-index: 30000 !important;
 }
 
-[class*="filterRow-"]:has([class*="filter-menu"]:not([style*="display: none"])),
-[class*="filterRow-"]:has([class*="menuItemLayout"]),
-[class*="filterRow-"]:has(.ant-dropdown:not(.ant-dropdown-hidden)),
-[class*="filterRow-"]:has(.filter-menu),
-[class*="filterRow-"]:has([style*="display: block"]),
+[class*="filterRow-"].chrono-row-elevated,
 [class*="filterRow-"]:focus-within {
   z-index: 10000 !important;
 }
 
-[class*="multiSelectFilter-"]:has([class*="filter-menu"]:not([style*="display: none"])),
-[class*="multiSelectFilter-"]:has([class*="menuItemLayout"]),
 [class*="multiSelectFilter-"]:focus-within {
   z-index: 10001 !important;
-}
-
-.ant-form-item:has(.filter-menu),
-.ant-form-item:has([class*="filter-menu"]),
-div:has(> .filter-menu),
-div:has(> [class*="filter-menu"]) {
-  z-index: 10000 !important;
-  position: relative !important;
 }
 
 [class*="filterRow-"] {
@@ -727,19 +1008,55 @@ div:has(> [class*="filter-menu"]) {
   overflow: visible !important;
 }
 
-/* Ensure View Rider Transactions and action buttons stay in background layer under dropdowns */
-[class*="formContainer-"] [class*="actionButtons-"] .ant-form-item-control-input-content:has(.chrono-ext-verify-btn) {
+[class*="formContainer-"] .ant-row[class*="nonSelectFilters-"] {
+  flex: 1 1 46% !important;
+  margin: 0 !important;
+}
+
+[class*="formContainer-"] .ant-row[class*="nonSelectFilters-"] .ant-select-selector {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  min-height: 36px !important;
+  height: 36px !important;
   display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px !important;
   align-items: center !important;
+  padding: 0 10px !important;
+  font-weight: 600 !important;
+}
+
+/* Rider List action buttons: clean horizontally scrollable single pill row */
+[class*="formContainer-"] [class*="actionButtons-"] {
+  flex: 1 1 100% !important;
+  margin: 0 !important;
+}
+
+[class*="formContainer-"] [class*="actionButtons-"] .ant-form-item-control-input-content {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  gap: 6px !important;
+  align-items: center !important;
+  padding: 2px 0 !important;
+}
+
+[class*="formContainer-"] [class*="actionButtons-"] .ant-form-item-control-input-content::-webkit-scrollbar {
+  display: none !important;
 }
 
 .chrono-ext-verify-btn,
 .chrono-ext-recon-settlements-btn,
+[class*="formContainer-"] [class*="actionButtons-"] .ant-btn,
 [class*="formContainer-"] [class*="actionButtons-"] .ant-btn-link {
-  min-height: 36px !important;
-  padding: 0 12px !important;
+  flex: 0 0 auto !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
   border-radius: 8px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
@@ -753,8 +1070,6 @@ div:has(> [class*="filter-menu"]) {
 }
 
 a[href*="transactionsHistory"],
-a:has(> [class*="transaction"]),
-div:has(> a[href*="transactionsHistory"]),
 [class*="manageTransactions-"],
 [class*="transactionLink-"],
 .chrono-ext-recon-settlements-btn,
@@ -763,18 +1078,96 @@ div:has(> a[href*="transactionsHistory"]),
   z-index: 1 !important;
 }
 
+[class*="filterRow-"].chrono-rider-actions-row,
+.chrono-rider-actions-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  padding: 4px 10px !important;
+  box-sizing: border-box !important;
+}
+
+[class*="filterRow-"].chrono-rider-actions-row > button,
+[class*="filterRow-"].chrono-rider-actions-row > .ant-btn,
+.chrono-rider-actions-row > button,
+.chrono-rider-actions-row > .ant-btn {
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  height: 36px !important;
+}
+
 [class*="manageTransactions-"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   white-space: nowrap !important;
-  width: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
   font-size: 12px !important;
-  padding: 6px 10px !important;
-  margin: 4px 6px 4px 0 !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  line-height: 1.2 !important;
   background: #f0f9ff !important;
   border: 1px solid #bae6fd !important;
   border-radius: 8px !important;
+  gap: 4px !important;
+}
+
+[class*="manageTransactions-"] a.ant-btn,
+[class*="manageTransactions-"] [class*="linkButtons-"] {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 2px !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #0088ce !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  vertical-align: middle !important;
+}
+
+[class*="manageTransactions-"] [class*="redirectIcon-"] {
+  position: static !important;
+  margin-left: 2px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+
+.ant-picker input,
+.ant-picker-range .ant-picker-input > input {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  opacity: 1 !important;
+}
+
+.ant-picker-range-separator {
+  color: #374151 !important;
+}
+
+[class*="formContainer-"] .ant-form-item,
+[class*="formContainer-"] .ant-form-item-control,
+[class*="formContainer-"] .ant-form-item-control-input,
+[class*="formContainer-"] .ant-form-item-control-input-content {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 [class*="formContainer-"] .ant-form-item {
@@ -820,8 +1213,8 @@ div:has(> a[href*="transactionsHistory"]),
 .ant-table-placeholder .ant-table-cell > * {
   position: sticky !important;
   left: 0 !important;
-  width: 100vw !important;
-  max-width: 100vw !important;
+  width: 100% !important;
+  max-width: 100% !important;
   display: block !important;
   text-align: center !important;
 }
@@ -837,7 +1230,7 @@ div:has(> a[href*="transactionsHistory"]),
   flex: 0 0 auto !important;
 }
 
-div:has(> button.ant-btn[class*="middleButton-"])::-webkit-scrollbar,
+.chrono-action-bar::-webkit-scrollbar,
 [class*="actionBar"]::-webkit-scrollbar {
   display: none !important;
 }
@@ -895,25 +1288,31 @@ button.ant-btn[class*="middleButton-"],
 .ant-table {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100vw !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
   box-sizing: border-box !important;
 }
 
 .ant-table-container {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+  flex: 0 0 auto !important;
   width: 100% !important;
   max-width: 100vw !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0 !important;
+  max-height: none !important;
   overflow-x: auto !important;
+  overflow-y: visible !important;
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior-x: contain !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-x pan-y !important;
   box-sizing: border-box !important;
 }
 
@@ -926,17 +1325,18 @@ button.ant-btn[class*="middleButton-"],
 }
 
 .ant-table-body {
-  flex: 1 1 auto !important;
-  overflow-y: auto !important;
+  flex: 0 0 auto !important;
+  overflow-y: visible !important;
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior: contain !important;
+  overscroll-behavior-x: contain !important;
+  overscroll-behavior-y: auto !important;
+  touch-action: pan-x pan-y !important;
   width: 100% !important;
   max-width: 100vw !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0 !important;
   max-height: none !important;
-  contain: content !important;
 }
 
 .ant-table table {
@@ -1012,8 +1412,8 @@ button.ant-btn[class*="middleButton-"],
   left: 28% !important;
 }
 
-/* 3-dots action button inside table rows: comfortable 40x40 touch target */
-.ant-table-tbody > tr > td:last-child {
+/* 3-dots action button inside regular table rows: comfortable 40x40 touch target */
+.ant-table-tbody > tr > td:last-child:not(.chrono-cell-actions) {
   text-align: center !important;
   width: 52px !important;
   min-width: 52px !important;
@@ -1046,8 +1446,7 @@ button.ant-btn[class*="middleButton-"],
 /* ── 7. Table Footer & Pagination (Clean layout, no floating) ───────────────── */
 [class*="paginationContainer"],
 [class*="tableFooter"],
-[class*="rightItems"],
-div:has(> .ant-pagination) {
+[class*="rightItems"] {
   display: flex !important;
   flex-wrap: wrap !important;
   justify-content: space-between !important;
@@ -1137,9 +1536,17 @@ div:has(> .ant-pagination) {
   font-size: 13px !important;
 }
 
-.ant-drawer-body {
+.ant-drawer-left .ant-drawer-body,
+.ant-drawer-top .ant-drawer-body {
   padding: 0 !important;
   overflow-y: auto !important;
+}
+
+.ant-drawer-right .ant-drawer-body,
+.ant-drawer-bottom .ant-drawer-body {
+  padding: 12px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
 }
 
 [class*="flexContainer-"] {
@@ -1247,15 +1654,21 @@ div:has(> .ant-pagination) {
   width: 100% !important;
 }
 
-/* ── 9. Reconciliation & Trip Pages & Cards ─────────────────────────────────── */
+/* ── 9. Reconciliation, Filters & Trip Pages ──────────────────────────────── */
 [class*="containerDefaultFilter-"],
-[class*="Oe-containerDefaultFilter-"] {
+[class*="Oe-containerDefaultFilter-"],
+[class*="Component-containerDefaultFilter-"] {
   display: flex !important;
   flex-direction: column !important;
-  width: 100vw !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
   max-width: 100vw !important;
-  padding: 6px 8px !important;
-  gap: 8px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  gap: 6px !important;
   box-sizing: border-box !important;
   overflow: visible !important;
 }
@@ -1265,107 +1678,163 @@ div:has(> .ant-pagination) {
   display: none !important;
 }
 
-[class*="containerDefaultFilter-"] > div {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-[class*="containerDefaultFilter-"] > [class*="filterRow-"] {
-  width: 100% !important;
-  max-width: 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 6px !important;
-}
-
-[class*="rightItems-"] {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  gap: 6px !important;
-  align-items: center !important;
-  padding: 4px 0 !important;
-}
-
-[class*="tabsCardsContainer-"],
-[class*="cardContainerV2-"],
-[class*="cardContainer-"] {
-  width: 100% !important;
-  max-width: 100vw !important;
-  height: auto !important;
-  max-height: none !important;
-  padding: 6px !important;
-  margin: 4px 0 !important;
-  box-sizing: border-box !important;
-}
-
-[class*="Ql-mainDiv-"],
-[class*="mainDiv-"] {
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  height: 100% !important;
-  min-height: 0 !important;
-  overflow: visible !important;
-}
-
-[class*="Ql-mainDiv-"] > div:first-child {
-  flex: 0 0 auto !important;
-  height: auto !important;
-}
-
-/* All wrappers holding tables */
-[class*="mainDiv-"] > div:has([class*="tableParent-"]),
-[class*="mainDiv-"] > div:has(.shipsy-fixed-header-table),
-[class*="mainDiv-"] > div[style*="height: 100%"],
-[class*="tableContainer-"],
-[class*="tableParent-"],
-[class*="tableWrapper-"],
-[class*="retailDashboard-"],
-[class*="reconciliation-"],
-[class*="Ql-tableContainer-"],
-[class*="compactTable-"],
-.shipsy-fixed-header-table,
-[class*="Oe-mainDiv-"] > div:last-child {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 100% !important;
-  min-height: 280px !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-
-/* ── 9. Filters & Reconciliation Container Fixes ───────────────────────────── */
-[class*="containerDefaultFilter-"],
-[class*="Oe-containerDefaultFilter-"],
-[class*="Component-containerDefaultFilter-"] {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  flex: 0 0 auto !important;
-  overflow: visible !important;
-  padding: 2px 6px !important;
-  margin: 0 !important;
-}
-
 [class*="containerDefaultFilter-"] > div,
 [class*="Oe-containerDefaultFilter-"] > div,
 [class*="Component-containerDefaultFilter-"] > div {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
+  max-width: 100% !important;
   align-items: stretch !important;
-  gap: 4px !important;
+  gap: 6px !important;
+}
+
+[class*="containerDefaultFilter-"] [class*="mainDiv-"],
+[class*="Oe-containerDefaultFilter-"] [class*="mainDiv-"] {
+  width: 100% !important;
+  min-width: 100% !important;
+}
+
+[class*="tabsCardsContainer-"],
+[class*="cardContainerV2-"],
+[class*="cardContainer-"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  padding: 4px !important;
+  margin: 4px 0 !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+}
+
+/* Trip Manager Details Top Action Bar (Add Consignments, Start Trip, View Pending CN, Download Trip Sheet) */
+[class*="pi-backAndSearch-"],
+[class*="backAndSearch-"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-sizing: border-box !important;
+}
+
+[class*="pi-backAndSearch-"] > div,
+[class*="backAndSearch-"] > div {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  gap: 6px !important;
+  padding: 2px 0 !important;
+  scrollbar-width: none !important;
+}
+
+[class*="pi-backAndSearch-"] > div > div,
+[class*="backAndSearch-"] > div > div {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+[class*="pi-backAndSearch-"]::-webkit-scrollbar,
+[class*="pi-backAndSearch-"] > div::-webkit-scrollbar {
+  display: none !important;
+}
+
+[class*="pi-backAndSearch-"] button:not(.ant-switch),
+[class*="pi-backAndSearch-"] .ant-btn,
+[class*="pi-backAndSearch-"] .ant-btn-group,
+[class*="backAndSearch-"] button:not(.ant-switch),
+[class*="backAndSearch-"] .ant-btn {
+  margin: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+[class*="pi-backAndSearch-"] button.ant-switch,
+[class*="backAndSearch-"] button.ant-switch {
+  margin: 0 !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  min-width: 44px !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+[class*="pi-backAndSearch-"] .ant-btn-group .ant-btn {
+  padding: 0 8px !important;
+}
+
+[class*="pi-backAndSearch-"] .ant-switch {
+  flex: 0 0 auto !important;
+}
+
+html body [class*="Ql-mainDiv-"],
+html body [class*="mainDiv-"] {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+html body [class*="Ql-mainDiv-"] > div:first-child {
+  flex: 0 0 auto !important;
+  height: auto !important;
+}
+
+/* All wrappers holding tables (high specificity beats dynamically-injected JSS height: 0/calc) */
+html body [class*="mainDiv-"] > div[style*="height: 100%"],
+html body [class*="tableContainer-"],
+html body [class*="tableParent-"],
+html body [class*="tableWrapper-"],
+html body [class*="retailDashboard-"],
+html body [class*="reconciliation-"],
+html body [class*="Ql-tableContainer-"],
+html body [class*="Ql-tableContainer-"] > div,
+html body [class*="compactTable-"],
+html body .shipsy-fixed-header-table,
+html body [class*="Oe-mainDiv-"] > div:last-child {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 [class*="containerDefaultFilter-"] [class*="mainDiv-"],
@@ -1419,9 +1888,7 @@ div:has(> .ant-pagination) {
 
 /* ── Rider Settle Amount Page (/ops/reconciliation/recon/) ────────────────── */
 /* Compact Rider Info Header */
-[class*="Component-container-"][class*="-517"],
-div:has(> [class*="Component-divFlex-"]),
-[class*="Component-container-"] {
+[class*="Component-container-"][class*="-517"] {
   flex: 0 0 auto !important;
   flex-grow: 0 !important;
   height: auto !important;
@@ -1665,8 +2132,7 @@ button.chrono-reload-btn {
   width: 100% !important;
 }
 
-[class*="tableRow-"] > .ant-col-8,
-[class*="tableRow-"] > div:has(input[placeholder*="Waybill" i]) {
+[class*="tableRow-"] > .ant-col-8 {
   width: 100% !important;
   max-width: 100% !important;
   flex: 0 0 100% !important;
@@ -1695,8 +2161,7 @@ input[placeholder*="Waybill" i] {
 }
 
 /* Tab 1 Buttons Row */
-.ant-tabs-tabpane:nth-child(2) [class*="settlementContainer-"] > [class*="settleBalance-"]:last-child,
-div:has(> .chrono-inscan-ext-btn) {
+.ant-tabs-tabpane:nth-child(2) [class*="settlementContainer-"] > [class*="settleBalance-"]:last-child {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap !important;
@@ -1718,21 +2183,21 @@ button.chrono-inscan-ext-btn {
   order: 1 !important;
 }
 
-.ant-tabs-tabpane:nth-child(2) [class*="settleBalance-"] button:has(.anticon-reload) {
-  flex: 0 0 44px !important;
-  width: 44px !important;
+.ant-tabs-tabpane:nth-child(2) [class*="settleBalance-"] button.chrono-reload-btn {
+  flex: 0 0 auto !important;
+  min-width: 44px !important;
   min-height: 44px !important;
   height: 44px !important;
   border-radius: 8px !important;
-  padding: 0 !important;
+  padding: 0 10px !important;
   margin: 0 !important;
   order: 2 !important;
-  display: flex !important;
+  display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
-.ant-tabs-tabpane:nth-child(2) [class*="settleBalance-"] button:not(.chrono-inscan-ext-btn):not(:has(.anticon-reload)) {
+.ant-tabs-tabpane:nth-child(2) [class*="settleBalance-"] button:not(.chrono-inscan-ext-btn):not(.chrono-reload-btn) {
   flex: 1 1 calc(50% - 4px) !important;
   width: calc(50% - 4px) !important;
   min-height: 40px !important;
@@ -1745,29 +2210,27 @@ button.chrono-inscan-ext-btn {
 }
 
 /* ── Tab 2 (Non-Cash Balance) Mobile Layout ──────────────────────────────── */
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] > div:has(> .ant-select) {
+.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] > div {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   width: 100% !important;
-  gap: 12px !important;
+  gap: 10px !important;
   padding: 4px 0 !important;
 }
 
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] > div:has(> .ant-select) > span {
+.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] > div > span {
   font-size: 13px !important;
   font-weight: 600 !important;
   color: #1e293b !important;
 }
 
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] > div:has(> .ant-select) .ant-select {
+.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] .ant-select {
   flex: 1 1 auto !important;
   min-height: 38px !important;
 }
 
-.ant-tabs-tabpane:nth-child(3) [class*="settlementContainer-"] > [class*="settleBalance-"]:last-child,
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"]:has(button.chrono-settle-btn),
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"]:has(button:has(span:contains("Settle"))) {
+.ant-tabs-tabpane:nth-child(3) [class*="settlementContainer-"] > [class*="settleBalance-"]:last-child {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap !important;
@@ -1776,7 +2239,6 @@ button.chrono-inscan-ext-btn {
 }
 
 .ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] button.chrono-settle-btn,
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] button:has(span:contains("Settle")),
 .ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] button.primaryButton-0-3-145:first-child {
   width: 100% !important;
   flex: 0 0 100% !important;
@@ -1789,7 +2251,7 @@ button.chrono-inscan-ext-btn {
   order: 1 !important;
 }
 
-.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] button:not(.chrono-settle-btn):not(:has(span:contains("Settle"))):not(.primaryButton-0-3-145:first-child) {
+.ant-tabs-tabpane:nth-child(3) [class*="settleBalance-"] button:not(.chrono-settle-btn):not(.primaryButton-0-3-145:first-child) {
   flex: 1 1 calc(50% - 4px) !important;
   width: calc(50% - 4px) !important;
   min-height: 38px !important;
@@ -1805,77 +2267,15 @@ button.chrono-inscan-ext-btn {
 }
 
 /* ── Universal Table Dead Space Elimination ─────────────────────────────── */
-[class*="tableContainer-"],
-[class*="tableContainer-"] > div,
 div[style*="min-height: 420px"],
 div[style*="min-height: 280px"],
 div[class*="compactTable-"],
-div[class*="tableParent-"] {
+div[class*="tableParent-"],
+.ant-table-empty,
+.chrono-empty-wrap {
   min-height: 0 !important;
   height: auto !important;
   position: relative !important;
-}
-
-.ant-table-empty,
-div:has(> .ant-table-empty),
-div:has(> * > .ant-table-empty),
-[class*="tableContainer-"]:has(.ant-table-empty),
-[class*="tableContainer-"] > div:has(.ant-table-empty) {
-  min-height: 0 !important;
-  height: auto !important;
-}
-
-/* Horizontal scroll bounce fix */
-html, body {
-  max-width: 100vw !important;
-  overflow-x: hidden !important;
-}
-
-.ant-tabs-nav-wrap {
-  max-width: 100vw !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-
-/* Table styling */
-[class*="Component-tabsCardsContainer-"],
-[class*="tabsCardsContainer-"] {
-  height: auto !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-  padding: 4px !important;
-  margin: 4px 0 !important;
-  box-sizing: border-box !important;
-}
-
-[class*="Component-tabsCardsContainer-"] .ant-table-wrapper,
-[class*="tabsCardsContainer-"] .ant-table-wrapper {
-  width: 100% !important;
-  max-width: 100vw !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-}
-
-[class*="Component-tabsCardsContainer-"] .ant-table,
-[class*="tabsCardsContainer-"] .ant-table {
-  min-width: 700px !important;
-  font-size: 12px !important;
-}
-
-[class*="Component-tabsCardsContainer-"] .ant-table-thead > tr > th,
-[class*="tabsCardsContainer-"] .ant-table-thead > tr > th {
-  padding: 8px 6px !important;
-  white-space: nowrap !important;
-  font-size: 11px !important;
-  background: #f1f5f9 !important;
-}
-
-[class*="Component-tabsCardsContainer-"] .ant-table-tbody > tr > td,
-[class*="tabsCardsContainer-"] .ant-table-tbody > tr > td {
-  padding: 8px 6px !important;
-  white-space: nowrap !important;
-  font-size: 12px !important;
 }
 
 /* ── 10. Modals & Scan Popups (Arrival, Inscan, Outscan) ─────────────────────── */
@@ -1928,7 +2328,29 @@ html, body {
   flex: 1 1 auto !important;
 }
 
-/* Modal Scan Inputs & Camera Group */
+/* Modal Scan, Select & Add Consignments Inputs */
+.ant-modal [class*="addCNModal-"] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-bottom: 8px !important;
+}
+
+.ant-modal [class*="addCNModal-"] > label {
+  min-width: 56px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  flex: 0 0 auto !important;
+}
+
+.ant-modal [class*="addCNModal-"] > input.ant-input {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
 .ant-modal [class*="scanCN-"],
 .ant-modal [class*="scanInput-"] {
   width: 100% !important;
@@ -1939,10 +2361,34 @@ html, body {
 
 .ant-modal .ant-input-group-wrapper,
 .ant-modal [class*="scanCN-"] .ant-input-group-wrapper,
-.ant-modal .ant-input-wrapper.ant-input-group {
+.ant-modal .ant-input-wrapper.ant-input-group,
+.ant-modal .ant-select {
   width: 100% !important;
+}
+
+.ant-modal .ant-input-wrapper.ant-input-group {
   display: flex !important;
   align-items: stretch !important;
+}
+
+.ant-modal .ant-input-affix-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  border-radius: 8px !important;
+  padding: 4px 10px !important;
+  box-sizing: border-box !important;
+}
+
+.ant-modal .ant-input-affix-wrapper > input.ant-input,
+.ant-modal .ant-input-group-wrapper .ant-input-group > input.ant-input {
+  width: auto !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  border: none !important;
 }
 
 .ant-modal input.ant-input,
@@ -1952,10 +2398,27 @@ html, body {
 .ant-modal input[placeholder*="AWB"],
 .ant-modal input[placeholder*="Bag"] {
   width: 100% !important;
-  flex: 1 1 auto !important;
   min-height: 44px !important;
   font-size: 15px !important;
+  border-radius: 8px !important;
+}
+
+.ant-modal .ant-input-group > input.ant-input:first-child {
   border-radius: 8px 0 0 8px !important;
+}
+
+.ant-modal textarea.ant-input {
+  width: 100% !important;
+  min-height: 84px !important;
+  padding: 10px 12px !important;
+  font-size: 14px !important;
+  border-radius: 8px !important;
+}
+
+.ant-modal .ant-select-selector {
+  min-height: 42px !important;
+  height: auto !important;
+  border-radius: 8px !important;
 }
 
 .ant-modal .ant-input-group-addon {
@@ -2010,9 +2473,18 @@ html, body {
 .ant-modal .ant-table-wrapper {
   width: 100% !important;
   max-width: 100% !important;
+  height: auto !important;
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch !important;
   margin-top: 8px !important;
+}
+
+.ant-modal [class*="tableContainer-"] > div,
+.ant-modal [class*="tableParent-"] {
+  position: relative !important;
+  height: auto !important;
+  min-height: 120px !important;
+  width: 100% !important;
 }
 
 .ant-modal .ant-table,
@@ -2267,6 +2739,197 @@ div[class*="widget-visible"],
   border-radius: 6px !important;
 }
 
+/* ── Extension Export & Settlement Modals (Mobile) ──────────────────────── */
+.chrono-ext-month-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(15, 23, 42, 0.52) !important;
+  z-index: 1000000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+}
+
+.chrono-ext-month-modal {
+  background: #ffffff !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25) !important;
+  width: 96vw !important;
+  max-width: 440px !important;
+  max-height: 92vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.chrono-ext-month-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  background: #f0f7ff !important;
+}
+
+.chrono-ext-month-modal-header h3 {
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+.chrono-ext-month-modal-close {
+  width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  color: #475569 !important;
+  border-radius: 50% !important;
+  cursor: pointer !important;
+}
+
+.chrono-ext-month-modal-body {
+  padding: 14px 16px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.chrono-ext-month-modal-body label {
+  display: block !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  margin-bottom: 6px !important;
+}
+
+.chrono-ext-export-type-toggle {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 6px !important;
+  background: #f1f5f9 !important;
+  border-radius: 10px !important;
+  padding: 4px !important;
+  margin-bottom: 14px !important;
+}
+
+.chrono-ext-type-btn {
+  border: none !important;
+  background: transparent !important;
+  padding: 9px 6px !important;
+  min-height: 38px !important;
+  border-radius: 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+}
+
+.chrono-ext-type-btn.active {
+  background: #ffffff !important;
+  color: #0284c7 !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1) !important;
+}
+
+.chrono-ext-month-modal-selects,
+.chrono-ext-range-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+
+.chrono-ext-month-modal-selects select,
+.chrono-ext-day-input-wrapper input[type="date"],
+.chrono-ext-day-input-wrapper input[type="week"] {
+  width: 100% !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  font-size: 13.5px !important;
+  color: #0f172a !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+.chrono-ext-range-preview {
+  margin-top: 10px !important;
+  padding: 8px 10px !important;
+  background: #f0f9ff !important;
+  border: 1px solid #bae6fd !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #0369a1 !important;
+  text-align: center !important;
+}
+
+.chrono-ext-month-modal-progress {
+  margin-top: 14px !important;
+}
+
+.chrono-ext-progress-bar {
+  width: 100% !important;
+  height: 7px !important;
+  background: #e2e8f0 !important;
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  margin-bottom: 6px !important;
+}
+
+.chrono-ext-progress-fill {
+  height: 100% !important;
+  background: linear-gradient(90deg, #0284c7, #16a34a) !important;
+  width: 0% !important;
+  transition: width 0.35s ease !important;
+}
+
+.chrono-ext-progress-text {
+  font-size: 12px !important;
+  color: #475569 !important;
+}
+
+.chrono-ext-month-modal-footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding: 12px 16px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+}
+
+.chrono-ext-modal-cancel-btn,
+.chrono-ext-modal-export-btn {
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 8px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  border: 1px solid !important;
+}
+
+.chrono-ext-modal-cancel-btn {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+
+.chrono-ext-modal-export-btn {
+  background: #16a34a !important;
+  border-color: #16a34a !important;
+  color: #ffffff !important;
+}
+
 /* ── Rider Settlement Modal (Règlements) ─────────────────────────────────── */
 .chrono-ext-settlement-overlay .chrono-ext-month-modal {
   width: 96vw !important;
@@ -2336,11 +2999,7 @@ div[class*="widget-visible"],
   padding: 8px 6px !important;
 }
 
-/* ── 14. Smooth Scrolling ───────────────────────────────────────────────────── */
-* {
-  -webkit-overflow-scrolling: touch;
-}
-
+/* ── 14. Slim Scrollbars ─────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
@@ -2449,21 +3108,22 @@ div[class*="widget-visible"],
   margin-bottom: 10px !important;
 }
 
-/* Chosen Trip Manager Stats Card (itemsWrapper) */
+/* Trip & Consignment Details Stats Card (2-column grid so long CN# & Status never clip) */
 [class*="itemsWrapper-"] {
   display: grid !important;
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 8px !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
   width: 100% !important;
   box-sizing: border-box !important;
-  padding: 4px !important;
+  padding: 2px !important;
 }
 
 [class*="itemsWrapper-"] > [class*="item-"] {
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0 !important;
   box-sizing: border-box !important;
-  padding: 6px 10px !important;
+  padding: 5px 8px !important;
   background: #f8fafc !important;
   border-radius: 8px !important;
   border: 1px solid #e2e8f0 !important;
@@ -2472,143 +3132,28 @@ div[class*="widget-visible"],
 
 [class*="itemsWrapper-"] > [class*="item-"] span:first-child,
 [class*="itemsWrapper-"] > [class*="item-"] div:first-child {
-  font-size: 11px !important;
+  font-size: 10px !important;
   color: #64748b !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   text-transform: uppercase !important;
-  letter-spacing: 0.3px !important;
+  letter-spacing: 0.25px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 [class*="itemsWrapper-"] > [class*="item-"] span:last-child,
 [class*="itemsWrapper-"] > [class*="item-"] div:last-child {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   color: #0f172a !important;
   font-weight: 700 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.25 !important;
 }
 
-/* Trip Details & Consignment Details Tabs & Header Actions */
-.ant-tabs-nav,
-[role="tablist"].ant-tabs-nav,
-[class*="tabsContainer-"] .ant-tabs-nav,
-.ant-tabs-top > .ant-tabs-nav {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  background: #ffffff !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  box-sizing: border-box !important;
-  margin-bottom: 8px !important;
-  padding: 0 !important;
-}
-
-/* Stack tabs cleanly above extra content whenever extra content exists (Trip Manager Map Edit & Chosen Trip toolbar) */
-.ant-tabs-nav:has(.ant-tabs-extra-content),
-[class*="tableContainer-"] .ant-tabs-nav:has(.ant-tabs-extra-content) {
-  flex-direction: column !important;
-  align-items: stretch !important;
-}
-
-.ant-tabs-nav-wrap {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  padding: 4px 6px !important;
-  background: transparent !important;
-  border-bottom: none !important;
-}
-
-.ant-tabs-nav-list {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  gap: 6px !important;
-  transform: none !important;
-}
-
-.ant-tabs-tab {
-  min-height: 38px !important;
-  padding: 6px 14px !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  border-radius: 20px !important;
-  white-space: nowrap !important;
-  touch-action: manipulation !important;
-}
-
-.ant-tabs-extra-content {
-  width: 100% !important;
-  max-width: 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  padding: 4px 8px 6px 8px !important;
-  box-sizing: border-box !important;
-}
-
-.ant-tabs-extra-content:has(input) {
-  width: 100% !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  margin-top: 2px !important;
-  padding: 4px 8px 8px 8px !important;
-}
-
-.ant-tabs-extra-content:has(input) > div {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  width: 100% !important;
-}
-
-.ant-tabs-extra-content:has(input) .ant-input-affix-wrapper,
-.ant-tabs-extra-content input,
-.ant-tabs-extra-content .ant-input-search {
-  max-width: 100% !important;
-  flex: 1 1 100% !important;
-  width: 100% !important;
-  margin-right: 0 !important;
-  height: 38px !important;
-  border-radius: 8px !important;
-}
-
-.ant-tabs-extra-content .ant-pagination,
-.ant-tabs-extra-content [class*="container-"]:has(.anticon-left, .anticon-right, .anticon-vertical-right),
-[class*="rightItems-"] [class*="container-"]:has(.anticon-left, .anticon-right, .anticon-vertical-right) {
-  display: inline-flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  width: auto !important;
-  max-width: none !important;
-  height: auto !important;
-  flex: 0 0 auto !important;
-  gap: 8px !important;
-  margin: 0 !important;
-}
-
-/* Reclaim top spacing above Chosen Trip KPI card */
-div:has(> [class*="itemsWrapper-"]) {
-  padding-top: 4px !important;
-  margin-top: 0 !important;
-}
-
-[class*="rowContainer-"]:has(> button):empty,
-div:has(> [class*="itemsWrapper-"]) > div:first-child:has(button[class*="secondaryButton-"]) {
-  margin-bottom: 4px !important;
-  padding: 0 8px !important;
-}
+/* Trip & Consignment Details Tabs use the single unified Section 3 layout */
 
 /* ── 17. Consignment Details Sub-Tabs Responsive Engine ── */
 
@@ -2706,9 +3251,7 @@ div:has(> [class*="itemsWrapper-"]) > div:first-child:has(button[class*="seconda
 /* 2. Detail Page Action Bars (Custom view, Download/Export, etc.) */
 [class*="tabDataContainer-"] [class*="action"],
 [class*="tabDataContainer-"] [class*="buttonContainer"],
-[class*="tabDataContainer-"] [class*="toolsContainer"],
-[class*="tabDataContainer-"] > div:has(button),
-[class*="tabDataContainer-"] > div:has(.ant-btn) {
+[class*="tabDataContainer-"] [class*="toolsContainer"] {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -2832,5 +3375,331 @@ div:has(> [class*="itemsWrapper-"]) > div:first-child:has(button[class*="seconda
   color: #64748b !important;
   font-weight: 500 !important;
 }
+
+/* ── 18. Native Mobile Card-Table Engine (Replaces Desktop Horizontal Tables) ─ */
+.chrono-card-toggle-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 0 12px !important;
+  flex: 0 0 auto !important;
+}
+
+.chrono-card-table-wrap,
+.chrono-card-table-wrap .ant-spin-nested-loading,
+.chrono-card-table-wrap .ant-spin-container,
+.chrono-card-table-wrap .ant-table-container,
+.chrono-card-table-wrap .ant-table-content,
+.chrono-card-table-wrap .ant-table-body,
+.chrono-card-table .ant-table-body {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  overscroll-behavior: auto !important;
+  touch-action: pan-y !important;
+  background: transparent !important;
+}
+
+.chrono-card-table-wrap .ant-table,
+.chrono-card-table {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100vw !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.chrono-card-table-wrap table,
+.chrono-card-table table {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: auto !important;
+  background: transparent !important;
+}
+
+.chrono-card-table-wrap thead,
+.chrono-card-table-wrap .ant-table-header,
+.chrono-card-table-wrap .ant-table-sticky-holder,
+.chrono-card-table-wrap colgroup,
+.chrono-card-table-wrap tr.ant-table-measure-row,
+.chrono-card-table thead,
+.chrono-card-table .ant-table-header,
+.chrono-card-table .ant-table-sticky-holder,
+.chrono-card-table colgroup,
+.chrono-card-table tr.ant-table-measure-row {
+  display: none !important;
+}
+
+.chrono-card-table-wrap .ant-table-cell-fix-left,
+.chrono-card-table-wrap .ant-table-cell-fix-left-last,
+.chrono-card-table-wrap .ant-table-cell-fix-right,
+.chrono-card-table-wrap .ant-table-cell-fix-right-first,
+.chrono-card-table .ant-table-cell-fix-left,
+.chrono-card-table .ant-table-cell-fix-left-last,
+.chrono-card-table .ant-table-cell-fix-right,
+.chrono-card-table .ant-table-cell-fix-right-first {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  box-shadow: none !important;
+}
+
+.chrono-card-table-wrap tbody.ant-table-tbody,
+.chrono-card-table tbody.ant-table-tbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 6px 8px 18px 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  background: transparent !important;
+}
+
+.chrono-card-table-wrap tr.ant-table-row,
+.chrono-card-table tr.ant-table-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px 6px !important;
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  contain: none !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  padding: 10px 10px 8px 10px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+  overflow: visible !important;
+  touch-action: pan-y !important;
+}
+
+.chrono-card-table-wrap td.ant-table-cell,
+.chrono-card-table td.ant-table-cell {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 1px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 4px 7px !important;
+  border: 1px solid #f1f5f9 !important;
+  border-radius: 8px !important;
+  background: #f8fafc !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  text-align: left !important;
+  font-size: 12px !important;
+  color: #0f172a !important;
+  position: static !important;
+}
+
+.chrono-card-table-wrap td.ant-table-cell > *,
+.chrono-card-table td.ant-table-cell > * {
+  max-width: 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: left !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+.chrono-card-table-wrap td.ant-table-cell::before,
+.chrono-card-table td.ant-table-cell::before {
+  content: attr(data-label);
+  display: block !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.35px !important;
+  line-height: 1.15 !important;
+  text-align: left !important;
+  flex-shrink: 0 !important;
+  max-width: 100% !important;
+}
+
+.chrono-card-table-wrap td.chrono-card-span2,
+.chrono-card-table td.chrono-card-span2 {
+  grid-column: 1 / -1 !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-primary,
+.chrono-card-table td.chrono-cell-primary {
+  grid-column: 1 / -1 !important;
+  order: -2 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+  padding: 0 38px 5px 2px !important;
+  margin-bottom: 1px !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-primary > *,
+.chrono-card-table td.chrono-cell-primary > * {
+  max-width: 100% !important;
+  text-align: left !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-primary a,
+.chrono-card-table-wrap td.chrono-cell-primary > div,
+.chrono-card-table td.chrono-cell-primary a,
+.chrono-card-table td.chrono-cell-primary > div {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #0088ce !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  line-height: 1.25 !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-select,
+.chrono-card-table td.chrono-cell-select {
+  position: absolute !important;
+  top: 6px !important;
+  right: 8px !important;
+  width: auto !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-select > *,
+.chrono-card-table td.chrono-cell-select > * {
+  max-width: none !important;
+  width: auto !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-select::before,
+.chrono-card-table td.chrono-cell-select::before {
+  display: none !important;
+}
+
+.chrono-card-table-wrap tbody.ant-table-tbody > tr.ant-table-row > td.chrono-cell-actions,
+.chrono-card-table-wrap td.chrono-cell-actions-footer,
+.chrono-card-table tbody.ant-table-tbody > tr.ant-table-row > td.chrono-cell-actions,
+.chrono-card-table td.chrono-cell-actions-footer {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  border: none !important;
+  border-top: 1px solid #f1f5f9 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 8px 0 0 0 !important;
+  margin-top: 2px !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  order: 99 !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-actions::before,
+.chrono-card-table td.chrono-cell-actions::before {
+  max-width: none !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  margin-right: 6px !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-only-more::before,
+.chrono-card-table td.chrono-cell-only-more::before {
+  display: none !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-only-more > *:not(.chrono-card-more-btn),
+.chrono-card-table td.chrono-cell-only-more > *:not(.chrono-card-more-btn) {
+  display: none !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-actions > *,
+.chrono-card-table td.chrono-cell-actions > * {
+  max-width: none !important;
+  width: auto !important;
+}
+
+.chrono-card-table-wrap td.chrono-cell-actions button,
+.chrono-card-table-wrap td.chrono-cell-actions .ant-btn,
+.chrono-card-table td.chrono-cell-actions button,
+.chrono-card-table td.chrono-cell-actions .ant-btn {
+  min-height: 38px !important;
+  min-width: 38px !important;
+}
+
+.chrono-card-table-wrap td[data-chrono-empty="true"],
+.chrono-card-table td[data-chrono-empty="true"] {
+  display: none !important;
+}
+
+.chrono-card-table-wrap tr.ant-table-row:not(.chrono-card-expanded) td.chrono-card-extra,
+.chrono-card-table tr.ant-table-row:not(.chrono-card-expanded) td.chrono-card-extra {
+  display: none !important;
+}
+
+.chrono-card-more-btn {
+  flex: 1 1 auto !important;
+  max-width: 100% !important;
+  min-height: 34px !important;
+  margin-top: 2px !important;
+  padding: 5px 12px !important;
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  color: #0088ce !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  cursor: pointer !important;
+}
+
+.chrono-scanner-trigger {
+  cursor: pointer !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  touch-action: manipulation !important;
+}
+
 
 

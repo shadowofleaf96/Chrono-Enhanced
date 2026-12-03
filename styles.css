@@ -432,8 +432,8 @@
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
-  width: 400px;
-  max-width: 90vw;
+  width: 480px;
+  max-width: 92vw;
   overflow: hidden;
   animation: chrono-modal-slide 0.25s ease-out;
 }
@@ -593,9 +593,10 @@
   color: #8c8c8c;
 }
 
-/* ── Export Type Toggle (Month vs Day) ────────────────────────── */
+/* ── Export Type Toggle (Month / Week / Multi-Day / Day) ──────── */
 .chrono-ext-export-type-toggle {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   background: #f0f2f5;
   border-radius: 8px;
   padding: 3px;
@@ -604,12 +605,11 @@
 }
 
 .chrono-ext-type-btn {
-  flex: 1;
   border: none;
   background: transparent;
-  padding: 8px 12px;
+  padding: 8px 6px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   color: #595959;
   cursor: pointer;
@@ -617,7 +617,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 .chrono-ext-type-btn:hover {
@@ -631,7 +632,8 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
-.chrono-ext-day-input-wrapper input[type="date"] {
+.chrono-ext-day-input-wrapper input[type="date"],
+.chrono-ext-day-input-wrapper input[type="week"] {
   width: 100%;
   height: 36px;
   padding: 0 12px;
@@ -645,13 +647,33 @@
   transition: border-color 0.3s;
 }
 
-.chrono-ext-day-input-wrapper input[type="date"]:hover {
+.chrono-ext-day-input-wrapper input[type="date"]:hover,
+.chrono-ext-day-input-wrapper input[type="week"]:hover {
   border-color: #1890ff;
 }
 
-.chrono-ext-day-input-wrapper input[type="date"]:focus {
+.chrono-ext-day-input-wrapper input[type="date"]:focus,
+.chrono-ext-day-input-wrapper input[type="week"]:focus {
   border-color: #1890ff;
   box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.chrono-ext-range-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.chrono-ext-range-preview {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0369a1;
+  text-align: center;
 }
 
 /* ── Rider Settlement Menu & Modal Styles ─────────────────── */
@@ -770,644 +792,6 @@
     margin: 8px auto !important;
   }
 
-  .ant-table-tbody td a[href*="/trip/details/"],
-  .ant-table-tbody td a[href*="/ops/details/"] {
-    display: flex !important;
-    align-items: center !important;
-    width: 100% !important;
-    min-height: 44px !important;
-    padding: 6px 4px !important;
-    font-weight: 700 !important;
-    color: #0088ce !important;
-    text-decoration: none !important;
-    touch-action: manipulation !important;
-    cursor: pointer !important;
-  }
-
-  .chrono-ext-cn-td {
-    white-space: normal !important;
-    overflow: visible !important;
-    vertical-align: top !important;
-    padding: 6px !important;
-  }
-
-  .chrono-ext-cn-inner {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 4px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  .chrono-cn-header {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
-    gap: 6px !important;
-    padding-bottom: 2px !important;
-  }
-
-  .chrono-cn-code {
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-    color: #0f172a !important;
-    letter-spacing: 0.3px !important;
-  }
-
-  .chrono-cn-badges {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    margin-left: auto !important;
-  }
-
-  .chrono-ext-status-container {
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  .chrono-ext-status-timeline {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 6px !important;
-    padding: 6px 8px !important;
-    gap: 4px !important;
-    box-sizing: border-box !important;
-  }
-
-  .chrono-ext-log-entry {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 8px !important;
-    width: 100% !important;
-    padding: 4px 0 !important;
-  }
-
-  .chrono-ext-log-entry:not(:last-child) {
-    border-bottom: 1px dashed #e2e8f0 !important;
-    padding-bottom: 6px !important;
-    margin-bottom: 2px !important;
-  }
-
-  .chrono-ext-log-status {
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    color: #334155 !important;
-    line-height: 1.35 !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    overflow: visible !important;
-  }
-
-  .chrono-ext-log-status.is-current {
-    font-weight: 700 !important;
-    color: #0f172a !important;
-    font-size: 13px !important;
-  }
-
-  .chrono-ext-log-detail {
-    font-size: 11.5px !important;
-    color: #475569 !important;
-    margin-top: 2px !important;
-    line-height: 1.35 !important;
-    white-space: normal !important;
-    word-break: break-word !important;
-    overflow: visible !important;
-  }
-
-  /* Consignment Details & Chosen Trip Card Grids */
-  [class*="rowContainer-"] .ant-row,
-  [class*="tabsCardsContainer-"] .ant-row,
-  .ant-card .ant-row {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    row-gap: 8px !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-  }
-
-  [class*="rowContainer-"] .ant-col,
-  [class*="tabsCardsContainer-"] .ant-col,
-  .ant-card .ant-col {
-    padding: 4px 6px !important;
-    box-sizing: border-box !important;
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-  }
-
-  [class*="rowContainer-"] .ant-col-6,
-  [class*="rowContainer-"] .ant-col-8,
-  [class*="tabsCardsContainer-"] .ant-col-6,
-  [class*="tabsCardsContainer-"] .ant-col-8,
-  .ant-card .ant-col-6,
-  .ant-card .ant-col-8 {
-    flex: 0 0 50% !important;
-    max-width: 50% !important;
-    width: 50% !important;
-  }
-
-  [class*="rowContainer-"] .ant-col-12,
-  [class*="rowContainer-"] .ant-col-16,
-  [class*="rowContainer-"] .ant-col-24,
-  [class*="tabsCardsContainer-"] .ant-col-12,
-  [class*="tabsCardsContainer-"] .ant-col-16,
-  [class*="tabsCardsContainer-"] .ant-col-24,
-  .ant-card .ant-col-12,
-  .ant-card .ant-col-16,
-  .ant-card .ant-col-24 {
-    flex: 0 0 100% !important;
-    max-width: 100% !important;
-    width: 100% !important;
-  }
-
-  [class*="rowContainer-"] {
-    width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 8px !important;
-    background: #ffffff !important;
-    border-radius: 10px !important;
-    border: 1px solid #e2e8f0 !important;
-    margin-bottom: 10px !important;
-  }
-
-  /* Chosen Trip Manager Stats Card (itemsWrapper) */
-  [class*="itemsWrapper-"] {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 4px !important;
-  }
-
-  [class*="itemsWrapper-"] > [class*="item-"] {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-    padding: 6px 10px !important;
-    background: #f8fafc !important;
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-    margin: 0 !important;
-  }
-
-  [class*="itemsWrapper-"] > [class*="item-"] span:first-child,
-  [class*="itemsWrapper-"] > [class*="item-"] div:first-child {
-    font-size: 11px !important;
-    color: #64748b !important;
-    font-weight: 500 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.3px !important;
-  }
-
-  [class*="itemsWrapper-"] > [class*="item-"] span:last-child,
-  [class*="itemsWrapper-"] > [class*="item-"] div:last-child {
-    font-size: 13px !important;
-    color: #0f172a !important;
-    font-weight: 700 !important;
-  }
-
-  /* Trip Details & Consignment Details Tabs & Header Actions Wrapping */
-  /* Trip Details & Consignment Details Tabs & Header Actions */
-  .ant-tabs-nav,
-  [role="tablist"].ant-tabs-nav,
-  [class*="tabsContainer-"] .ant-tabs-nav,
-  .ant-tabs-top > .ant-tabs-nav {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    box-sizing: border-box !important;
-    margin-bottom: 8px !important;
-    padding: 0 !important;
-  }
-
-  div:has(> [class*="tabsContainer-"]),
-  div:has(> [class*="tabDataContainer-"]) {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-
-  /* Stack tabs cleanly above extra content whenever extra content exists (Trip Manager Map Edit & Chosen Trip toolbar) */
-  .ant-tabs-nav:has(.ant-tabs-extra-content),
-  [class*="tableContainer-"] .ant-tabs-nav:has(.ant-tabs-extra-content) {
-    flex-direction: column !important;
-    align-items: stretch !important;
-  }
-
-  .ant-tabs-nav-wrap {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding: 4px 6px !important;
-    background: transparent !important;
-    border-bottom: none !important;
-  }
-
-  .ant-tabs-nav-wrap-ping-left::before,
-  .ant-tabs-nav-wrap-ping-right::after {
-    display: none !important;
-    opacity: 0 !important;
-  }
-
-  .ant-tabs-ink-bar {
-    display: none !important;
-  }
-
-  .ant-tabs-nav-operations {
-    display: none !important;
-  }
-
-  /* Hide desktop-only density/font size settings bar on mobile */
-  [class*="setFontSize"],
-  div:has(> [class*="setFontSize"]) {
-    display: none !important;
-    height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .ant-tabs-nav-list {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 6px !important;
-    transform: none !important;
-  }
-
-  .ant-tabs-tab {
-    min-height: 38px !important;
-    padding: 6px 14px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    border-radius: 20px !important;
-    white-space: nowrap !important;
-    touch-action: manipulation !important;
-  }
-
-  .ant-tabs-extra-content {
-    width: 100% !important;
-    max-width: 100% !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    padding: 4px 8px 6px 8px !important;
-    box-sizing: border-box !important;
-  }
-
-  .ant-tabs-extra-content:has(input) {
-    width: 100% !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin-top: 2px !important;
-    padding: 4px 8px 8px 8px !important;
-  }
-
-  .ant-tabs-extra-content:has(input) > div {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-
-  .ant-tabs-extra-content:has(input) .ant-input-affix-wrapper,
-  .ant-tabs-extra-content input,
-  .ant-tabs-extra-content .ant-input-search {
-    max-width: 100% !important;
-    flex: 1 1 100% !important;
-    width: 100% !important;
-    margin-right: 0 !important;
-    height: 38px !important;
-    border-radius: 8px !important;
-  }
-
-  .ant-tabs-extra-content .ant-pagination,
-  .ant-tabs-extra-content [class*="container-"]:has(.anticon-left, .anticon-right, .anticon-vertical-right),
-  [class*="rightItems-"] [class*="container-"]:has(.anticon-left, .anticon-right, .anticon-vertical-right) {
-    display: inline-flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    width: auto !important;
-    max-width: none !important;
-    height: auto !important;
-    flex: 0 0 auto !important;
-    gap: 8px !important;
-    margin: 0 !important;
-  }
-
-  /* Single-date & navbar range picker full display + single-line Rider Transactions bar */
-  [class*="navbarDateFilter-"] .ant-picker-range {
-    min-width: 210px !important;
-    max-width: 240px !important;
-    width: auto !important;
-  }
-
-  [class*="navbarDateFilter-"] .ant-picker-range input {
-    max-width: 86px !important;
-    min-width: 72px !important;
-    width: 78px !important;
-  }
-
-  [class*="manageTransactions-"] {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    white-space: nowrap !important;
-    width: auto !important;
-    font-size: 12px !important;
-    padding: 6px 10px !important;
-    margin: 4px 6px 4px 0 !important;
-  }
-
-  .ant-picker:not(.ant-picker-range) {
-    min-width: 124px !important;
-    max-width: none !important;
-    flex-shrink: 0 !important;
-  }
-
-  .ant-picker:not(.ant-picker-range) .ant-picker-input {
-    width: auto !important;
-    min-width: 88px !important;
-  }
-
-  .ant-picker:not(.ant-picker-range) input,
-  .ant-picker:not(.ant-picker-range) .ant-picker-input > input {
-    max-width: 100px !important;
-    min-width: 84px !important;
-    width: 88px !important;
-  }
-
-  .ant-table-cell-fix-right,
-  .ant-table-cell-fix-right-first,
-  .ant-table-thead th.ant-table-cell-fix-right,
-  .ant-table-thead th.ant-table-cell-fix-right-first {
-    position: static !important;
-    right: auto !important;
-    box-shadow: none !important;
-  }
-
-  [class*="actionsBar-"],
-  [class*="actionBar-"],
-  [class*="rightItems-"] {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 8px !important;
-    padding: 6px 10px !important;
-    align-items: center !important;
-  }
-
-  /* ── 17. Consignment Details Sub-Tabs Responsive Engine ── */
-
-  /* Universal Table Container in Detail Sub-Tabs */
-  [class*="tabDataContainer-"] .ant-table-wrapper,
-  [class*="tabsCardsContainer-"] .ant-table-wrapper,
-  [class*="tabDataContainer-"] .ant-spin-container,
-  [class*="tabsCardsContainer-"] .ant-spin-container,
-  [class*="tabDataContainer-"] .ant-table-container,
-  [class*="tabsCardsContainer-"] .ant-table-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    border-radius: 10px !important;
-  }
-
-  /* Wrap tables in card container with soft border */
-  [class*="tabDataContainer-"] .ant-table-wrapper,
-  [class*="tabsCardsContainer-"] .ant-table-wrapper {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-    margin-top: 8px !important;
-    margin-bottom: 12px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-table,
-  [class*="tabsCardsContainer-"] .ant-table,
-  [class*="tabDataContainer-"] .ant-table table,
-  [class*="tabsCardsContainer-"] .ant-table table {
-    table-layout: auto !important;
-    width: max-content !important;
-    min-width: 100% !important;
-    font-size: 13px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-table col,
-  [class*="tabsCardsContainer-"] .ant-table col {
-    width: auto !important;
-  }
-
-  /* Legible cells with nowrap so codes and values never split */
-  [class*="tabDataContainer-"] .ant-table-thead th,
-  [class*="tabDataContainer-"] .ant-table-thead th > div,
-  [class*="tabsCardsContainer-"] .ant-table-thead th,
-  [class*="tabsCardsContainer-"] .ant-table-thead th > div {
-    width: auto !important;
-    min-width: 90px !important;
-    max-width: none !important;
-    white-space: nowrap !important;
-    text-overflow: clip !important;
-    overflow: visible !important;
-    background: #f8fafc !important;
-    color: #475569 !important;
-    font-weight: 700 !important;
-    font-size: 12px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.3px !important;
-    padding: 10px 12px !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-table-tbody td,
-  [class*="tabDataContainer-"] .ant-table-tbody td > div,
-  [class*="tabsCardsContainer-"] .ant-table-tbody td,
-  [class*="tabsCardsContainer-"] .ant-table-tbody td > div {
-    width: auto !important;
-    white-space: nowrap !important;
-    text-overflow: clip !important;
-    overflow: visible !important;
-    padding: 10px 12px !important;
-    font-size: 13px !important;
-    color: #1e293b !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-  }
-
-  /* Specific column minimum widths for Piece Details & Tracking (e.g. MRJN0035983081A) */
-  [class*="tabDataContainer-"] .ant-table td:nth-child(2),
-  [class*="tabDataContainer-"] .ant-table th:nth-child(2),
-  [class*="tabDataContainer-"] .ant-table td:nth-child(2) > div,
-  [class*="tabDataContainer-"] .ant-table th:nth-child(2) > div {
-    min-width: 180px !important;
-    font-weight: 600 !important;
-    color: #0088ce !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-table td:nth-child(3),
-  [class*="tabDataContainer-"] .ant-table th:nth-child(3),
-  [class*="tabDataContainer-"] .ant-table td:nth-child(3) > div,
-  [class*="tabDataContainer-"] .ant-table th:nth-child(3) > div {
-    min-width: 150px !important;
-  }
-
-  /* Detail Page Action Bars (Custom view, Download/Export, etc.) */
-  [class*="tabDataContainer-"] [class*="action"],
-  [class*="tabDataContainer-"] [class*="buttonContainer"],
-  [class*="tabDataContainer-"] [class*="toolsContainer"],
-  [class*="tabDataContainer-"] > div:has(button),
-  [class*="tabDataContainer-"] > div:has(.ant-btn) {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    margin-bottom: 8px !important;
-    padding: 2px 4px !important;
-  }
-
-  [class*="tabDataContainer-"] button,
-  [class*="tabDataContainer-"] .ant-btn {
-    min-height: 38px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    padding: 0 14px !important;
-    touch-action: manipulation !important;
-  }
-
-  /* Consignment Logs Timeline Modernization */
-  [class*="tabDataContainer-"] .ant-timeline {
-    padding: 12px 6px 12px 10px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-timeline-item {
-    padding-bottom: 18px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-timeline-item-head {
-    width: 12px !important;
-    height: 12px !important;
-    border-width: 2.5px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-timeline-item-content {
-    margin-left: 18px !important;
-    top: -4px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-timeline-item-content .ant-row {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    margin: 0 !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-timeline-item-content .ant-col-6,
-  [class*="tabDataContainer-"] .ant-timeline-item-content .ant-col-18,
-  [class*="tabDataContainer-"] .ant-timeline-item-content .ant-col-24,
-  [class*="tabDataContainer-"] .ant-timeline-item-content .ant-col {
-    width: 100% !important;
-    max-width: 100% !important;
-    flex: 0 0 100% !important;
-    padding: 0 !important;
-  }
-
-  /* Timestamp & event name on top of log card */
-  [class*="tabDataContainer-"] [class*="eventTime-"] {
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    color: #0088ce !important;
-    margin-bottom: 2px !important;
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 4px 8px !important;
-    align-items: center !important;
-  }
-
-  /* Log Details Card */
-  [class*="tabDataContainer-"] .ant-collapse-item,
-  [class*="tabDataContainer-"] [class*="timelineEvent-"],
-  [class*="tabDataContainer-"] .ant-timeline-item-content [class*="card"] {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    padding: 10px 14px !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
-
-  [class*="tabDataContainer-"] [class*="timelineEvent-"] {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-  }
-
-  [class*="tabDataContainer-"] [class*="timelineEvent-"] > div {
-    width: 100% !important;
-  }
-
-  [class*="tabDataContainer-"] [class*="timelineEventHeader-"] {
-    font-weight: 700 !important;
-    color: #475569 !important;
-    font-size: 13px !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-collapse-header {
-    padding: 6px 0 !important;
-  }
-
-  [class*="tabDataContainer-"] [class*="timelineEvent-"] p {
-    margin-bottom: 2px !important;
-    font-size: 13px !important;
-    line-height: 1.4 !important;
-    text-indent: 0 !important;
-    text-align: left !important;
-    padding-left: 0 !important;
-  }
-
-  /* Empty State Enhancement */
-  [class*="tabDataContainer-"] .ant-empty {
-    margin: 32px 0 !important;
-    padding: 16px !important;
-    background: #ffffff !important;
-    border-radius: 10px !important;
-    border: 1px dashed #cbd5e1 !important;
-  }
-
-  [class*="tabDataContainer-"] .ant-empty-description {
-    font-size: 13.5px !important;
-    color: #64748b !important;
-    font-weight: 500 !important;
-  }
 }
 
 /* Dropdown z-index elevation and Rider list stacking context fixes */
@@ -1423,17 +807,11 @@
   z-index: 30000 !important;
 }
 
-[class*="filterRow-"]:has([class*="filter-menu"]:not([style*="display: none"])),
-[class*="filterRow-"]:has([class*="menuItemLayout"]),
-[class*="filterRow-"]:has(.ant-dropdown:not(.ant-dropdown-hidden)),
-[class*="filterRow-"]:has(.filter-menu),
-[class*="filterRow-"]:has([style*="display: block"]),
+[class*="filterRow-"].chrono-row-elevated,
 [class*="filterRow-"]:focus-within {
   z-index: 10000 !important;
 }
 
-[class*="multiSelectFilter-"]:has([class*="filter-menu"]:not([style*="display: none"])),
-[class*="multiSelectFilter-"]:has([class*="menuItemLayout"]),
 [class*="multiSelectFilter-"]:focus-within {
   z-index: 10001 !important;
 }
@@ -1445,8 +823,6 @@
 }
 
 a[href*="transactionsHistory"],
-a:has(> [class*="transaction"]),
-div:has(> a[href*="transactionsHistory"]),
 [class*="transactionLink-"],
 .chrono-ext-recon-settlements-btn,
 .chrono-ext-verify-btn {

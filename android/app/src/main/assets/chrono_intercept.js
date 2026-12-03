@@ -1,12 +1,18 @@
 (function() {
+  if (window.__chronoInterceptInstalled) return;
+  window.__chronoInterceptInstalled = true;
+
+  let lastAuthSignature = '';
+  let cachedTokens = null;
+
   const parseHeaders = (headers) => {
-    let extracted = {};
+    const extracted = {};
     if (headers instanceof Headers) {
       headers.forEach((value, key) => {
         extracted[key.toLowerCase()] = value;
       });
     } else if (typeof headers === 'object' && headers !== null) {
-      for (let key in headers) {
+      for (const key in headers) {
         extracted[key.toLowerCase()] = headers[key];
       }
     }
@@ -45,29 +51,35 @@
   };
 
   const notifyExtension = async (extracted) => {
-    let accessToken = extracted['access-token'] || '';
-    let userId = extracted['user-id'] || '';
+    let rawAccess = extracted['access-token'] || '';
+    let rawUid = extracted['user-id'] || '';
+    if (!rawAccess) return;
 
-    if (accessToken && accessToken.length > 50 && /^[a-f0-9]+$/i.test(accessToken)) {
+    const orgId = extracted['organisation-id'] || 'chronodiali';
+    const appType = extracted['application-type'] || 'ops';
+    const sig = `${rawAccess}|${rawUid}|${orgId}|${appType}`;
+    if (sig === lastAuthSignature && cachedTokens) return;
+    lastAuthSignature = sig;
+
+    let accessToken = rawAccess;
+    let userId = rawUid;
+    if (accessToken.length > 50 && /^[a-f0-9]+$/i.test(accessToken)) {
       accessToken = await decryptShipsyAES(accessToken) || accessToken;
     }
     if (userId && userId.length > 30 && /^[a-f0-9]+$/i.test(userId)) {
       userId = await decryptShipsyAES(userId) || userId;
     }
 
-    if (accessToken) {
-      const tokens = {
-        'access-token': accessToken,
-        'user-id': userId,
-        'organisation-id': extracted['organisation-id'] || 'chronodiali',
-        'application-type': extracted['application-type'] || 'ops'
-      };
-      console.log('🔑 [ChronoExt] Captured API Tokens (Decrypted):', tokens);
-      window.postMessage({
-        type: 'CHRONO_TOKENS',
-        tokens: tokens
-      }, '*');
-    }
+    cachedTokens = {
+      'access-token': accessToken,
+      'user-id': userId,
+      'organisation-id': orgId,
+      'application-type': appType
+    };
+    window.postMessage({
+      type: 'CHRONO_TOKENS',
+      tokens: cachedTokens
+    }, '*');
   };
 
   // Automatically read & decrypt from Shipsy localStorage if present
@@ -92,6 +104,14 @@
   };
   checkLocalStorageAuth();
 
+  const shouldCaptureResponse = (url) => {
+    if (!url || typeof url !== 'string') return false;
+    return url.includes('getReconciliationData') ||
+      url.includes('transactionsHistory') ||
+      url.includes('transaction') ||
+      url.includes('Transaction');
+  };
+
   const notifyApiIntercept = (url, method, body, responseText) => {
     window.postMessage({
       type: 'CHRONO_API_INTERCEPT',
@@ -99,57 +119,61 @@
     }, '*');
   };
 
-  // Intercept Fetch API
+  // Intercept Fetch API cleanly
   const originalFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
-    const options = args[1] || {};
-    
-    if (options.headers) {
-      notifyExtension(parseHeaders(options.headers));
-    }
-    
-    const response = await originalFetch.apply(this, args);
-    
-    if (url.includes('getReconciliationData') || url.includes('transactionsHistory') || url.includes('transaction') || url.includes('Transaction')) {
-      const clonedRes = response.clone();
-      clonedRes.text().then(text => {
-        const bodyStr = options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : '';
-        notifyApiIntercept(url, options.method || 'GET', bodyStr, text);
-      }).catch(e => console.error(e));
-    }
-    
-    return response;
-  };
+  if (typeof originalFetch === 'function') {
+    window.fetch = async function(...args) {
+      const url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url ? args[0].url : '');
+      const options = args[1] || {};
 
-  // Intercept XHR
-  const originalXHR = window.XMLHttpRequest;
-  function newXHR() {
-    const xhr = new originalXHR();
-    const originalSetRequestHeader = xhr.setRequestHeader;
-    const originalSend = xhr.send;
-    
-    xhr._reqHeaders = {};
-    xhr.setRequestHeader = function(header, value) {
-      xhr._reqHeaders[header] = value;
-      notifyExtension(parseHeaders(xhr._reqHeaders));
-      return originalSetRequestHeader.apply(this, arguments);
+      if (options.headers) {
+        notifyExtension(parseHeaders(options.headers));
+      }
+
+      const response = await originalFetch.apply(this, args);
+
+      if (shouldCaptureResponse(url)) {
+        const clonedRes = response.clone();
+        clonedRes.text().then(text => {
+          const bodyStr = options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : '';
+          notifyApiIntercept(url, options.method || 'GET', bodyStr, text);
+        }).catch(() => {});
+      }
+
+      return response;
     };
-    
-    xhr.send = function(body) {
+  }
+
+  // Intercept XMLHttpRequest via prototype without replacing constructor
+  // (Preserves XMLHttpRequest.DONE, instanceof checks, upload events, etc.)
+  const xhrProto = window.XMLHttpRequest && window.XMLHttpRequest.prototype;
+  if (xhrProto && !xhrProto.__chronoPatched) {
+    xhrProto.__chronoPatched = true;
+    const origSetHeader = xhrProto.setRequestHeader;
+    const origSend = xhrProto.send;
+
+    xhrProto.setRequestHeader = function(header, value) {
+      if (!this._chronoHeaders) this._chronoHeaders = {};
+      const key = String(header || '').toLowerCase();
+      if (key === 'access-token' || key === 'user-id' || key === 'organisation-id' || key === 'application-type') {
+        this._chronoHeaders[key] = value;
+      }
+      return origSetHeader.apply(this, arguments);
+    };
+
+    xhrProto.send = function(body) {
+      if (this._chronoHeaders && this._chronoHeaders['access-token']) {
+        notifyExtension(this._chronoHeaders);
+      }
       this.addEventListener('load', function() {
-        if (this.responseURL && (this.responseURL.includes('getReconciliationData') || this.responseURL.includes('transactionsHistory') || this.responseURL.includes('transaction') || this.responseURL.includes('Transaction'))) {
+        if (shouldCaptureResponse(this.responseURL)) {
           try {
             const bodyStr = body ? (typeof body === 'string' ? body : JSON.stringify(body)) : '';
             notifyApiIntercept(this.responseURL, 'POST', bodyStr, this.responseText);
-          } catch(e) {}
+          } catch (_) {}
         }
       });
-      return originalSend.apply(this, arguments);
+      return origSend.apply(this, arguments);
     };
-    
-    return xhr;
   }
-  window.XMLHttpRequest = newXHR;
-
 })();
