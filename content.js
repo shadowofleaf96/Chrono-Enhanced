@@ -2352,9 +2352,10 @@
       lower.includes('krim') ||
       lower.includes('hicham')
     ) return 'hicham';
-    if (lower === 'badr hachimi' || lower === 'bader hachimi') return 'bader hachimi';
+    if (lower === 'badr hachimi' || lower === 'bader hachimi' || (lower.includes('hachimi') && (lower.includes('badr') || lower.includes('bader')))) return 'bader hachimi';
     if (lower.includes('yourja') || lower.includes('mouhcine')) return 'mouhcine yourja';
     if (lower.includes('bahadi') || lower === 'abderrahmane bahadi' || lower === 'bahadi abderrahmane') return 'abderrahmane bahadi';
+    if (lower.includes('ennaciri')) return 'aimen ennaciri';
 
     return lower;
   }
@@ -2672,7 +2673,10 @@
     'ANAS HACHIMI',
     'Ahmed Hazli',
     'HICHAM',
-    'Redouane Nait hammou'
+    'Redouane Nait hammou',
+    'Aimen Ennaciri',
+    'BADER HACHIMI',
+    'Abderrahmane Bahadi'
   ];
 
   function matchFixedRosterName(rawKeyOrName) {
